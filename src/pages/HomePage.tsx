@@ -10,8 +10,6 @@ import { Connect } from '@/features/connect/Connect';
 import { ReferralStory } from '@/features/emr/ReferralStory';
 import { OfficeStory } from '@/features/ops/OfficeStory';
 import { OfficeAndHome } from '@/features/phone/OfficeAndHome';
-import { Questions } from '@/features/start/Questions';
-import { StartSteps } from '@/features/start/StartSteps';
 
 export function HomePage() {
   return (
@@ -88,15 +86,6 @@ export function HomePage() {
         stop="teams"
       >
         <Audience />
-      </Section>
-
-      <Section
-        title="See it working before you decide"
-        intro="Three steps, at your pace."
-        stop="contact"
-      >
-        <StartSteps />
-        <Questions />
       </Section>
     </>
   );
