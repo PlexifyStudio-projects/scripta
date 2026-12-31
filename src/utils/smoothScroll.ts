@@ -11,6 +11,8 @@ export interface StoryPlace {
 export interface Follower {
   place: number;
   speed: number;
+  /** El destino, que también se acerca poco a poco: así la página toma impulso */
+  aim: number;
 }
 export interface Push {
   /** Hacia dónde va ya la página, o dónde está si no se mueve */
@@ -22,7 +24,7 @@ export interface Push {
 }
 
 /** Lo deprisa que la página alcanza su destino. Más bajo, más suave */
-const PACE = 4.7;
+const PACE = 6.4;
 /** Si el navegador se atasca, el movimiento espera en vez de saltar (ms) */
 const LONGEST_FRAME = 34;
 /** Con este silencio entre dos giros, el segundo ya es otro golpe (ms) */
@@ -32,13 +34,25 @@ const LONG_RUN = 8;
 /** Sin tocar nada durante este rato, la escena empezada se termina (ms) */
 const REST = 120;
 
-/** Un muelle sin rebote: sale despacio, llega despacio y puede cambiar de idea a mitad. */
-export function follow({ place, speed }: Follower, target: number, ms: number): Follower {
+/**
+ * Un muelle sin rebote que persigue a un destino que también se mueve. Tirar del destino de
+ * golpe se nota como un empujón; así sale despacio, llega despacio y puede cambiar de idea.
+ */
+export function follow(
+  { place, speed, aim }: Follower,
+  target: number,
+  ms: number,
+): Follower {
   const time = ms / 1000;
-  const gap = place - target;
-  const pull = (speed + PACE * gap) * time;
   const fade = Math.exp(-PACE * time);
-  return { place: target + (gap + pull) * fade, speed: (speed - PACE * pull) * fade };
+  const next = target + (aim - target) * fade;
+  const gap = place - next;
+  const pull = (speed + PACE * gap) * time;
+  return {
+    place: next + (gap + pull) * fade,
+    speed: (speed - PACE * pull) * fade,
+    aim: next,
+  };
 }
 
 const endOf = ({ start, scene, last }: StoryPlace) => start + scene * last;
@@ -142,7 +156,7 @@ function scrollsInside(target: EventTarget | null, down: boolean): boolean {
  * levantarlo se siente como un tirón. Devuelve cómo quitarlo.
  */
 export function startSmoothScroll(): () => void {
-  let now: Follower = { place: window.scrollY, speed: 0 };
+  let now: Follower = { place: window.scrollY, speed: 0, aim: window.scrollY };
   let goal: number | undefined;
   let [request, drawnAt, wheelAt, run, way] = [0, 0, 0, 0, 1];
   let [seenAt, byFinger, notched] = [window.scrollY, false, false];
@@ -166,7 +180,7 @@ export function startSmoothScroll(): () => void {
   const glideTo = (top: number) => {
     const end = document.documentElement.scrollHeight - window.innerHeight;
     if (goal === undefined) {
-      now = { place: window.scrollY, speed: 0 };
+      now = { place: window.scrollY, speed: 0, aim: window.scrollY };
       drawnAt = performance.now();
       request = requestAnimationFrame(tick);
     }
@@ -206,6 +220,7 @@ export function startSmoothScroll(): () => void {
       gliding: goal !== undefined && !turned,
       run,
     };
+    if (turned) now.aim = now.place;
     glideTo(landing(push, [...stories.values()], reach()));
   };
   const onScroll = () => {

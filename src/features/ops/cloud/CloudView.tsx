@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Cloud, Mood } from '@/features/ops/cloud/cloud';
+import { whenStill } from '@/utils/whenStill';
 
 /**
  * La nube de ScriptaAI, la misma de la aplicación: miles de granos alrededor de un lazo
@@ -31,13 +32,16 @@ export function CloudView({ mood, active }: { mood: Mood; active: boolean }) {
     // Un lienzo nuevo cada vez: el que se suelta ya no se puede volver a usar.
     const canvas = document.createElement('canvas');
     element.append(canvas);
-    void import('@/features/ops/cloud/cloud').then(({ createCloud }) => {
-      if (gone) return;
+    const prepare = async () => {
+      const { createCloud } = await import('@/features/ops/cloud/cloud');
+      if (gone || cloud.current) return;
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       cloud.current = createCloud(canvas, still);
       cloud.current?.setMood(latest.current);
       if (seen && awake.current) cloud.current?.play();
-    });
+    };
+    // Encender la tarjeta gráfica para la página un instante: se espera a que esté quieta.
+    const cancel = whenStill(() => void prepare());
     const observer = new IntersectionObserver(([entry]) => {
       seen = entry?.isIntersecting ?? false;
       if (seen && awake.current) cloud.current?.play();
@@ -56,6 +60,7 @@ export function CloudView({ mood, active }: { mood: Mood; active: boolean }) {
     window.addEventListener('pointermove', look, { passive: true });
     return () => {
       gone = true;
+      cancel();
       observer.disconnect();
       window.removeEventListener('pointermove', look);
       cloud.current?.destroy();

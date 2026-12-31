@@ -6,6 +6,18 @@ import { forgetStory, registerStory } from '@/utils/smoothScroll';
 export const headingTo = (place: number, way: number): number =>
   way > 0 ? Math.ceil(place - 0.03) : Math.floor(place + 0.03);
 
+/** Dónde descansa un elemento en la página, sin contar lo que se esté moviendo al entrar. */
+function topOf(element: HTMLElement): number {
+  let top = 0;
+  for (
+    let node: Element | null = element;
+    node instanceof HTMLElement;
+    node = node.offsetParent
+  )
+    top += node.offsetTop;
+  return top;
+}
+
 /**
  * Una historia de `count` escenas en un elemento más alto que la ventana. Cada golpe de
  * rueda lleva a una (utils/smoothScroll). Llama a `draw` con el sitio exacto (1,5 es a medio
@@ -44,8 +56,8 @@ export function useScrollStory(
       setStep(arrived ? headingTo(now, way) : -1);
     };
     const measure = () => {
-      const { top, height } = element.getBoundingClientRect();
-      place.start = Math.round(top + window.scrollY);
+      const height = element.offsetHeight;
+      place.start = topOf(element);
       place.scene = last ? Math.max(1, (height - window.innerHeight) / last) : height;
       // Si lo de delante no cabe en una pantalla, se baja a su ritmo.
       place.lead = led && place.start < window.innerHeight * 1.3 ? place.start : 0;

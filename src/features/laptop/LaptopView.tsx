@@ -1,6 +1,7 @@
 import type { PointerEvent, ReactNode, Ref } from 'react';
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { Laptop } from '@/features/laptop/laptop';
+import { whenStill } from '@/utils/whenStill';
 
 export interface LaptopHandle {
   open: (lid: number) => void;
@@ -42,32 +43,36 @@ export function LaptopView({ ref, start, onKey, children }: LaptopViewProps) {
     },
   }));
 
-  // Se prepara un poco antes de llegar, para que abrirlo no cueste nada.
+  // Se prepara antes de llegar y con la página quieta, para que abrirlo no cueste nada.
   useEffect(() => {
     const element = holder.current;
     const face = screen.current;
     if (!element || !face) return;
     let gone = false;
+    let cancel: (() => void) | undefined;
     const canvas = document.createElement('canvas');
     element.prepend(canvas);
     const sizes = new ResizeObserver(() => laptop.current?.resize());
+    const prepare = async () => {
+      const { createLaptop } = await import('@/features/laptop/laptop');
+      if (gone) return;
+      laptop.current = createLaptop(canvas, face);
+      setFlat(!laptop.current);
+      laptop.current?.open(lid.current);
+      sizes.observe(element);
+    };
     const near = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         near.disconnect();
-        void import('@/features/laptop/laptop').then(({ createLaptop }) => {
-          if (gone) return;
-          laptop.current = createLaptop(canvas, face);
-          setFlat(!laptop.current);
-          laptop.current?.open(lid.current);
-          sizes.observe(element);
-        });
+        cancel = whenStill(() => void prepare());
       },
-      { rootMargin: '200%' },
+      { rootMargin: '400%' },
     );
     near.observe(element);
     return () => {
       gone = true;
+      cancel?.();
       near.disconnect();
       sizes.disconnect();
       laptop.current?.destroy();

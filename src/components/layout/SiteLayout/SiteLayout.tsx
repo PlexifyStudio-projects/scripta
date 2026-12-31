@@ -6,6 +6,7 @@ import { SiteHeader } from '@/components/layout/SiteHeader/SiteHeader';
 import { findPage, notFoundTitle } from '@/config/pages';
 import { useReveal } from '@/hooks/useReveal';
 import { startSmoothScroll } from '@/utils/smoothScroll';
+import { warmUp } from '@/utils/warmUp';
 
 export function SiteLayout() {
   const { pathname } = useLocation();
@@ -15,6 +16,11 @@ export function SiteLayout() {
     if (!document.documentElement.classList.contains('motion')) return;
     return startSmoothScroll();
   }, []);
+
+  useEffect(() => {
+    if (document.documentElement.classList.contains('motion')) return warmUp();
+    return undefined;
+  }, [pathname]);
 
   useEffect(() => {
     document.title = findPage(pathname)?.title ?? notFoundTitle;

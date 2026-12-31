@@ -127,6 +127,7 @@ export function Connect() {
           <div
             key={title}
             className="connect__scene"
+            data-warm=""
             data-at={moves && index + 1 > step ? 'before' : undefined}
           >
             <div className="connect__words" data-words="">

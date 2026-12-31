@@ -85,6 +85,8 @@ tratamiento de color, `python tools/grade_photos.py <carpeta con los originales>
 - **Una sola manera de moverse**: lo nuevo llega de cerca y lo que pasa se va al fondo. Con el
   scroll solo se animan `transform` y `opacity`; nunca `clip-path`, `filter` ni una variable
   heredada, que repintan o recalculan la sección entera en cada fotograma.
+- Para que el scroll no se pare: lo costoso (WebGL) espera con `utils/whenStill`, y
+  `utils/warmUp` pinta de antemano lo que lleva `data-warm` mientras se mira la portada.
 - La rueda pasa por `utils/smoothScroll` (se instala en `SiteLayout`): un golpe de rueda es una
   escena, y dos o tres seguidos caen siempre bien colocados. `hooks/useScrollStory` registra las
   escenas de `features/connect` y `features/ops/OfficeStory`.

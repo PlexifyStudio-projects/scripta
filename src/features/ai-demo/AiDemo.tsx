@@ -67,7 +67,13 @@ export function AiDemo() {
   };
 
   return (
-    <div ref={ref} className="ai-demo" data-live={live} data-finished={finished}>
+    <div
+      ref={ref}
+      className="ai-demo"
+      data-warm=""
+      data-live={live}
+      data-finished={finished}
+    >
       <div className="ai-demo__voice">
         <div className="ai-demo__visits" role="group" aria-label="Choose a visit">
           {visits.map(({ code, name }, index) => (

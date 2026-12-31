@@ -2,9 +2,10 @@
 
 // La visita alrededor del teléfono (features/connect/VisitMoments): dos momentos a cada lado,
 // unidos a él por un ramal de la línea.
+// Es un bloque y no una cuadrícula: el teléfono mide sus letras por su ancho, y una cuadrícula
+// lo recolocaba entero decenas de veces cada vez que cambiaba una ficha.
 .visit-moments {
   position: relative;
-  display: grid;
 }
 
 .moment {

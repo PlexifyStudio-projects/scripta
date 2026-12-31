@@ -8,7 +8,7 @@ const push = (from: number, delta: number, more: Partial<Push> = {}) =>
 
 describe('rueda con peso', () => {
   it('llega sin pasarse ni dar saltos', () => {
-    let now: Follower = { place: 0, speed: 0 };
+    let now: Follower = { place: 0, speed: 0, aim: 0 };
     for (let frame = 0; frame < 200; frame += 1) {
       const next = follow(now, 700, 16);
       expect(next.place).toBeGreaterThanOrEqual(now.place);
@@ -17,6 +17,19 @@ describe('rueda con peso', () => {
       now = next;
     }
     expect(now.place).toBeCloseTo(700, 0);
+  });
+
+  it('toma impulso: no arranca de golpe', () => {
+    const steps: number[] = [];
+    let now: Follower = { place: 0, speed: 0, aim: 0 };
+    for (let frame = 0; frame < 20; frame += 1) {
+      const next = follow(now, 700, 16);
+      steps.push(next.place - now.place);
+      now = next;
+    }
+    const [first = 0, second = 0] = steps;
+    expect(first).toBeLessThan(1);
+    expect(second - first).toBeLessThan(2);
   });
 
   it('fuera de las historias, cada giro suma', () => {
