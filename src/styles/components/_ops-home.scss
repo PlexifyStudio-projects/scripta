@@ -469,7 +469,9 @@
 }
 
 .case-sheet.restaff {
-  grid-template-rows: auto minmax(0, 1fr);
+  .case-sheet__paper {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
 
   @each $name, $value in $disciplines {
     [data-discipline='#{$name}'] {
@@ -478,7 +480,7 @@
     }
   }
 
-  &__priority {
+  .restaff__priority {
     --level: var(--color-sky);
 
     font-size: 0.8125rem;
@@ -508,7 +510,7 @@
     }
   }
 
-  button {
+  td > button {
     min-height: 1.875rem;
     padding-inline: 0.75rem;
     border: 0;

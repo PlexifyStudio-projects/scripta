@@ -7,9 +7,8 @@
   --columns: 5;
   --rows: 4;
 
+  // Sin capa propia: el hilo de la página pasa entre el fondo y las escenas.
   position: relative;
-  background-color: var(--color-background);
-  isolation: isolate;
 
   @include from('lg') {
     --edge: max(2.5rem, 50% - 42rem);
@@ -43,6 +42,7 @@
 
   &__stage {
     position: relative;
+    z-index: 1;
     isolation: isolate;
   }
 
@@ -448,6 +448,96 @@
     @media (width >= 80rem) {
       width: min(100% - 13rem, calc((100svh - var(--bar) - 1.5rem) * 1.22));
       margin-inline-end: 13rem;
+    }
+  }
+}
+
+// «Click Map»: lo que se puede probar en la hoja de al lado.
+.map-call {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  padding: 0.625rem 1.25rem 0.625rem 0.625rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background-color: var(--color-background);
+  box-shadow:
+    inset 0 0 0 2px var(--color-sky),
+    0 0.75rem 1.75rem -0.5rem color-mix(in srgb, var(--color-sky) 55%, transparent);
+  color: var(--color-text-muted);
+  font: inherit;
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    transform var(--time-base) var(--ease-spring),
+    box-shadow var(--time-base);
+
+  &:hover {
+    transform: translateY(-0.1875rem);
+    box-shadow:
+      inset 0 0 0 2px var(--color-brand),
+      0 1.125rem 2rem -0.5rem color-mix(in srgb, var(--color-sky) 70%, transparent);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  small {
+    color: inherit;
+    font-size: 0.9375rem;
+  }
+
+  .icon {
+    flex: none;
+    width: 2.875rem;
+    height: 2.875rem;
+    padding: 0.6875rem;
+    border-radius: 0.875rem;
+    background: linear-gradient(120deg, var(--color-brand), var(--color-sky));
+    color: var(--color-on-brand);
+  }
+
+  strong {
+    display: block;
+    color: var(--color-text);
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+  }
+
+  // En un teléfono, lo justo: la hoja tiene que caber debajo.
+  @include below('lg') {
+    gap: 0.625rem;
+    padding: 0.3125rem 1.125rem 0.3125rem 0.3125rem;
+    border-radius: 1rem;
+
+    .icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0.5rem;
+      border-radius: 0.75rem;
+    }
+
+    small {
+      display: none;
+    }
+  }
+}
+
+// Ahí mismo, al lado de «Coming soon», para no empujar la hoja fuera de la pantalla.
+@include below('lg') {
+  .connect__words:has(.map-call) {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+
+    > :is(h3, p:not(.tag)) {
+      grid-column: 1 / -1;
+    }
+
+    > .map-call {
+      grid-area: 1 / 2;
+      justify-self: end;
     }
   }
 }

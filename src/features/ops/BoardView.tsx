@@ -44,6 +44,8 @@ export function BoardView({ handoff }: { handoff: Handoff }) {
   /** Abierto en general, en un paciente o en una de sus casillas */
   const [map, setMap] = useState<{ row?: CaseRow; column?: number } | null>(null);
 
+  const [mapped, setMapped] = useState(false);
+
   const now = [...(added ? [newcomer] : []), ...sheetAt(handoff)];
   const days = week.map((entry, index) =>
     index === TODAY ? { ...entry, rows: now } : entry,
@@ -78,6 +80,7 @@ export function BoardView({ handoff }: { handoff: Handoff }) {
         rows={rows}
         filters={filters}
         added={added}
+        mapIsNew={!mapped}
         onDay={setDay}
         onFilter={(next) => {
           setFilters(
@@ -87,6 +90,7 @@ export function BoardView({ handoff }: { handoff: Handoff }) {
           );
         }}
         onMap={() => {
+          setMapped(true);
           setMap({});
         }}
         onAdd={() => {

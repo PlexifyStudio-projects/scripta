@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { Icon } from '@/components/ui/Icon/Icon';
 import { ConnectScene } from '@/features/connect/ConnectScene';
 import type { Outline } from '@/features/connect/silhouettes';
 import { frame, laptop } from '@/features/connect/silhouettes';
@@ -19,6 +20,8 @@ interface Drawing {
   title: string;
   text: string;
   soon?: boolean;
+  /** Invita a abrir el mapa de la hoja */
+  map?: boolean;
   outline: Outline;
   /** El portátil lo pone la escena, que es quien le abre la tapa */
   content?: ReactNode;
@@ -40,8 +43,9 @@ const drawings = (wide: boolean): readonly Drawing[] => [
     title: 'In the office, ScriptaAI has the next step',
     text: 'It sees who can cover the case, writes the message and waits for your yes.',
     soon: true,
+    map: true,
     outline: wide ? pane : phone,
-    content: wide ? <OpsSuite initial="restaff" /> : <OpsPhone initial="restaff" />,
+    content: wide ? <OpsSuite initial="board" /> : <OpsPhone initial="board" />,
   },
   {
     name: 'laptop',
@@ -90,6 +94,17 @@ export function Connect() {
     setAwake(place >= AWAKE_AT);
   }, []);
   const step = useScrollStory(ref, SCENES, draw, true);
+  // El botón de las palabras pulsa el de la hoja; si se está en otra pantalla, vuelve antes.
+  const openMap = () => {
+    const press = (name: string) => {
+      const button = stageRef.current?.querySelector<HTMLButtonElement>(name);
+      button?.click();
+      return Boolean(button);
+    };
+    if (press('[data-act="map"]')) return;
+    press('.ops__menu [data-name="board"]');
+    requestAnimationFrame(() => press('[data-act="map"]'));
+  };
   // Las pantallas no se repintan al cambiar de escena.
   const objects = useMemo(() => drawings(wide), [wide]);
 
@@ -108,7 +123,7 @@ export function Connect() {
             state={!moves ? 'on' : step > 0 ? 'leave' : awake ? 'on' : 'wait'}
           />
         </div>
-        {objects.map(({ name, title, text, soon, content }, index) => (
+        {objects.map(({ name, title, text, soon, map, content }, index) => (
           <div
             key={title}
             className="connect__scene"
@@ -118,6 +133,15 @@ export function Connect() {
               {soon && <p className="tag">Coming soon</p>}
               <h3>{title}</h3>
               <p>{text}</p>
+              {map && (
+                <button type="button" className="map-call" onClick={openMap}>
+                  <Icon name="map" />
+                  <span>
+                    <strong>Click Map</strong>
+                    <small>See who lives close, by ZIP code</small>
+                  </span>
+                </button>
+              )}
             </div>
             <div className="connect__board connect__board--drawn">
               <div className="drawn" data-name={name} data-drawing="">

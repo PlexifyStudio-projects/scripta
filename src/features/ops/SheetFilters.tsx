@@ -25,6 +25,8 @@ interface SheetFiltersProps {
   rows: readonly CaseRow[];
   filters: readonly Filter[];
   added: boolean;
+  /** Nadie ha abierto el mapa todavía */
+  mapIsNew: boolean;
   onDay: (day: number | null) => void;
   onFilter: (filter: Filter) => void;
   onMap: () => void;
@@ -38,6 +40,7 @@ export function SheetFilters({
   rows,
   filters,
   added,
+  mapIsNew,
   onDay,
   onFilter,
   onMap,
@@ -104,7 +107,7 @@ export function SheetFilters({
         </button>
       </div>
       <div className="sheet-bar__acts">
-        <button type="button" onClick={onMap}>
+        <button type="button" data-act="map" data-new={mapIsNew} onClick={onMap}>
           <Icon name="map" />
           Map
         </button>

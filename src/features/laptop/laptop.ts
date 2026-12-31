@@ -219,8 +219,9 @@ export function createLaptop(
     gl.uniform4f(at.lid, HINGE[0], HINGE[1], Math.cos(angle), Math.sin(angle));
     gl.uniform2f(at.press, pressed.key, down);
     gl.uniform3f(at.eye, Math.cos(pose.yaw), 0.42, Math.sin(pose.yaw));
-    const lit = Math.max(0, (pose.lid - 0.35) / 0.65);
-    gl.uniform1f(at.glow, lit);
+    // La imagen aguanta hasta que la tapa casi toca el teclado, como en uno de verdad.
+    const lit = Math.max(0, Math.min(1, (pose.lid - 0.03) / 0.12));
+    gl.uniform1f(at.glow, Math.max(0, (pose.lid - 0.35) / 0.65));
     gl.uniform4f(at.wave, key?.x ?? 0, key?.z ?? 0, since, Math.max(0, 1 - since / WAVE));
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, shape.length / STRIDE);
@@ -231,8 +232,8 @@ export function createLaptop(
     });
     const tall = (corners[3]?.[1] ?? 0) - (corners[0]?.[1] ?? 0);
     // Casi cerrada, la pantalla mira al teclado: aún no se ve.
-    screen.style.visibility = tall > height * 0.08 ? 'visible' : 'hidden';
-    screen.style.opacity = Math.min(1, lit * 1.6).toFixed(3);
+    screen.style.visibility = tall > height * 0.015 ? 'visible' : 'hidden';
+    screen.style.opacity = lit.toFixed(3);
     screen.style.transform = stretchTo(corners, screen.offsetWidth, screen.offsetHeight);
 
     const moving =

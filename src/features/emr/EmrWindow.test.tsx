@@ -24,6 +24,11 @@ describe('EmrWindow', () => {
     expect(screen.getByText('Nava')).toBeInTheDocument();
     expect(screen.getByText('Verify')).toBeInTheDocument();
     press('Create Patient Referral');
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(screen.getByText(/Patient created:/)).toBeInTheDocument();
+    press('My Patients');
     expect(screen.getByRole('row', { name: /Nava, Luis/ })).toHaveTextContent('New');
   });
 

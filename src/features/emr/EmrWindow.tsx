@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/Icon/Icon';
 import { Logo } from '@/components/ui/Logo/Logo';
 import { site } from '@/config/site';
 import { ChartCalendarView } from '@/features/emr/ChartCalendarView';
+import { CreatedToast } from '@/features/emr/CreatedToast';
 import { DayView } from '@/features/emr/DayView';
 import { myPatients, referred } from '@/features/emr/myPatients';
 import { MyPatientsView } from '@/features/emr/MyPatientsView';
@@ -45,9 +46,10 @@ export function EmrWindow({
   const [moves] = useState(() => document.documentElement.classList.contains('motion'));
   const [view, setView] = useState(initial);
   const [created, setCreated] = useState(false);
+  const [told, setTold] = useState(false);
   const create = useCallback(() => {
     setCreated(true);
-    setView('patients');
+    setTold(true);
   }, []);
   const open = (next: EmrView) => () => {
     setView(next);
@@ -107,11 +109,20 @@ export function EmrWindow({
           {view === 'referral' && (
             <ReferralView
               plays={plays && moves && !created}
+              created={created}
               onRead={onRead}
               onCreate={create}
             />
           )}
         </div>
+        {told && (
+          <CreatedToast
+            patient="Luis Nava, ID #1048"
+            onClose={() => {
+              setTold(false);
+            }}
+          />
+        )}
       </div>
     </Fit>
   );

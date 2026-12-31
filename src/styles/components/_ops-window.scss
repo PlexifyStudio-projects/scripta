@@ -480,6 +480,14 @@
 
 // La barra de la hoja: tres grupos del mismo vidrio, a la misma altura.
 .sheet-bar {
+  h3 {
+    margin-inline-end: 0.5rem;
+    color: var(--color-on-brand);
+    font-size: 1.625rem;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+
   display: flex;
   gap: 0.625rem;
   align-items: center;
@@ -613,6 +621,16 @@
         color-mix(in srgb, var(--color-background) 22%, transparent);
       font-weight: 700;
 
+      // El mapa es lo que hay que probar: el único con color de la barra.
+      &[data-act='map'] {
+        position: relative;
+        padding-inline: 1.125rem 1.375rem;
+        background: linear-gradient(120deg, var(--color-brand), var(--color-sky));
+        box-shadow:
+          inset 0 0 0 1.5px color-mix(in srgb, var(--color-background) 60%, transparent),
+          0 0.5rem 1.25rem color-mix(in srgb, var(--color-sky) 45%, transparent);
+      }
+
       &:last-child {
         justify-content: center;
         width: 3rem;
@@ -626,6 +644,34 @@
         color: var(--color-yes-text);
       }
     }
+  }
+}
+
+.sheet-bar__acts [data-act='map'] {
+  &:hover {
+    filter: brightness(1.12);
+  }
+
+  .icon {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}
+
+// Hasta que alguien abre el mapa, late y el alfiler da un salto.
+.sheet-bar__acts [data-new='true'] {
+  &::after {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--color-accent);
+    border-radius: inherit;
+    animation: map-call 2.4s var(--ease-out) infinite;
+    content: '';
+    pointer-events: none;
+  }
+
+  .icon {
+    animation: map-pin 2.4s var(--ease-in-out) infinite;
   }
 }
 
@@ -926,7 +972,7 @@
   td[data-tone] {
     padding: 0;
 
-    > button {
+    > :is(button, span) {
       display: flex;
       gap: 0.4375rem;
       align-items: center;
@@ -965,7 +1011,7 @@
     }
   }
 
-  td > button > i,
+  td > :is(button, span) > i,
   &__foot i {
     display: inline-grid;
     flex: none;
@@ -976,7 +1022,7 @@
   }
 
   [data-tone='yes'] {
-    &:is(td) > button {
+    &:is(td) > :is(button, span) {
       background-color: color-mix(in srgb, var(--color-yes) 80%, transparent);
     }
 
@@ -994,7 +1040,7 @@
   }
 
   [data-tone='asking'] {
-    &:is(td) > button {
+    &:is(td) > :is(button, span) {
       background-color: color-mix(in srgb, var(--color-asking) 75%, transparent);
     }
 
@@ -1039,6 +1085,30 @@
     @container (max-width: 40rem) {
       padding-bottom: 5rem;
     }
+  }
+}
+
+@keyframes map-call {
+  0% {
+    opacity: 0.9;
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.22, 1.45);
+  }
+}
+
+@keyframes map-pin {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+
+  12% {
+    transform: translateY(-0.25rem);
   }
 }
 

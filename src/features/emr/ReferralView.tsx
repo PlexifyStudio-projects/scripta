@@ -17,6 +17,8 @@ export type Reading = 'facesheet' | 'history';
 
 /** Lo que tarda la lectura de muestra. En la aplicación son de 10 a 35 segundos. */
 const READING = 1900;
+/** Lo que tarda en crear al paciente */
+const SAVING = 1300;
 /** En los móviles la hoja baja sola siguiendo lo que se rellena. Lo que se queda en cada sitio */
 const PAUSE = 2100;
 const tours: Record<Reading, readonly string[]> = {
@@ -28,11 +30,22 @@ interface ReferralViewProps {
   /** Se hace sola, con un ratón que lo enseña */
   plays?: boolean;
   onRead?: ((read: readonly Reading[]) => void) | undefined;
+  /** Este paciente ya está creado */
+  created?: boolean;
   onCreate: () => void;
 }
 
 /** El alta de un paciente, como en la aplicación: la IA lee el documento y rellena la hoja. */
-export function ReferralView({ plays = false, onRead, onCreate }: ReferralViewProps) {
+export function ReferralView({
+  plays = false,
+  created = false,
+  onRead,
+  onCreate,
+}: ReferralViewProps) {
+  const [saving, setSaving] = useState(false);
+  const save = useCallback(() => {
+    setSaving(true);
+  }, []);
   const [reading, setReading] = useState<Reading | null>(null);
   const [read, setRead] = useState<readonly Reading[]>([]);
   const [attached, setAttached] = useState<readonly Reading[]>([]);
@@ -54,8 +67,19 @@ export function ReferralView({ plays = false, onRead, onCreate }: ReferralViewPr
     attach,
     read: setReading,
     show,
-    create: onCreate,
+    create: save,
   });
+
+  useEffect(() => {
+    if (!saving) return;
+    const timer = setTimeout(() => {
+      setSaving(false);
+      onCreate();
+    }, SAVING);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [saving, onCreate]);
 
   useEffect(() => {
     if (!reading) return;
@@ -338,11 +362,16 @@ export function ReferralView({ plays = false, onRead, onCreate }: ReferralViewPr
         <button
           type="button"
           className="referral__create"
-          disabled={!filled}
-          onClick={onCreate}
+          data-state={saving ? 'saving' : created ? 'created' : undefined}
+          disabled={!filled || saving || created}
+          onClick={save}
         >
-          <Icon name="check" />
-          Create Patient Referral
+          {saving ? <i /> : <Icon name="check" />}
+          {saving
+            ? 'Creating Patient…'
+            : created
+              ? 'Patient created'
+              : 'Create Patient Referral'}
         </button>
       </div>
       {demo.mouse && (

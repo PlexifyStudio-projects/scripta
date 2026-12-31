@@ -16,7 +16,8 @@ export function StaffingPage() {
         visual={<OpsSuite initial="board" />}
       >
         Every open case sits on one board, by day and by discipline. The assistant texts
-        your therapists and writes down who answered.
+        your therapists and writes down who answered. Click Map to see who lives close to
+        the patient.
       </PageIntro>
       <Section title="One referral, step by step" layout="stack">
         <StaffingStory />

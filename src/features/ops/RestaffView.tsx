@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Icon } from '@/components/ui/Icon/Icon';
 import type { Handoff } from '@/features/ops/handoff';
 import { wasAsked } from '@/features/ops/handoff';
+import { HeaderSearch } from '@/features/ops/HeaderSearch';
 
 type Tone = 'yes' | 'asking' | 'needed';
 interface Request {
@@ -87,6 +89,13 @@ const others: readonly Request[] = [
   },
 ];
 
+/** Los tres momentos de una petición, con el color de su raya */
+const tones = [
+  ['needed', 'To ask', 'new'],
+  ['asking', 'Searching', 'accepted'],
+  ['yes', 'Accepted', 'assistant'],
+] as const;
+
 interface RestaffViewProps {
   handoff: Handoff;
   onAsk: () => void;
@@ -94,6 +103,8 @@ interface RestaffViewProps {
 
 /** La hoja de restaffs: quién se queda sin terapeuta, por qué y a quién se preguntó. */
 export function RestaffView({ handoff, onAsk }: RestaffViewProps) {
+  const [query, setQuery] = useState('');
+  const [only, setOnly] = useState<Tone | null>(null);
   const asked = wasAsked(handoff);
   const requests: readonly Request[] = [
     {
@@ -111,21 +122,37 @@ export function RestaffView({ handoff, onAsk }: RestaffViewProps) {
     },
     ...others,
   ];
-  const count = (tone: Tone) => requests.filter((row) => row.asked[0] === tone).length;
+  const shown = requests.filter(
+    (row) =>
+      (!only || row.asked[0] === only) &&
+      `${row.patient} ${row.place} ${row.reason}`
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
 
   return (
     <div className="case-sheet restaff">
-      <p className="case-sheet__chips">
-        <span data-status="new">
-          <b>{count('needed')}</b> To ask
-        </span>
-        <span data-status="agency">
-          <b>{count('asking')}</b> Searching
-        </span>
-        <span data-status="assistant">
-          <b>{count('yes')}</b> Accepted
-        </span>
-      </p>
+      <HeaderSearch label="Search restaffs" value={query} onChange={setQuery} />
+      <div className="sheet-bar">
+        <h3>Restaffs</h3>
+        <div className="sheet-bar__states" role="group" aria-label="Filter by status">
+          {tones.map(([tone, label, status]) => (
+            <button
+              key={tone}
+              type="button"
+              data-status={status}
+              aria-pressed={only === tone}
+              onClick={() => {
+                setOnly(only === tone ? null : tone);
+              }}
+            >
+              <i />
+              <b>{requests.filter((row) => row.asked[0] === tone).length}</b>{' '}
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="case-sheet__paper">
         <div className="case-sheet__scroll">
           <table>
@@ -147,7 +174,7 @@ export function RestaffView({ handoff, onAsk }: RestaffViewProps) {
               </tr>
             </thead>
             <tbody>
-              {requests.map(({ patient, priority, area, reason, place, ...row }) => {
+              {shown.map(({ patient, priority, area, reason, place, ...row }) => {
                 const [tone, names, more] = row.asked;
                 return (
                   <tr key={patient}>
@@ -186,7 +213,9 @@ export function RestaffView({ handoff, onAsk }: RestaffViewProps) {
             </tbody>
           </table>
         </div>
-        <p className="case-sheet__foot">{requests.length} requests</p>
+        <p className="case-sheet__foot">
+          {shown.length} {shown.length === 1 ? 'request' : 'requests'}
+        </p>
       </div>
     </div>
   );
