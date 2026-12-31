@@ -7,8 +7,8 @@ import type { TileName } from '@/features/connect/board';
 import type { TileStory } from '@/features/connect/tileStories';
 
 /** Lo que se espera a que alguien conteste, y lo que se deja ver la respuesta (ms) */
-const WAIT = 3000;
-const SEEN = 4600;
+const WAIT = 1500;
+const SEEN = 3000;
 /** Si ha contestado una persona, tiene más tiempo */
 const SEEN_BY_HAND = 9000;
 

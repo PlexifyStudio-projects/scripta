@@ -295,7 +295,9 @@
   &[data-view='reports'] &__view {
     margin-top: 0.25rem;
     padding: 0.875rem;
-    overflow: hidden auto;
+
+    @include inner-scroll;
+
     border-radius: 1.25rem 1.25rem 0 0;
     background-color: var(--color-background);
     scrollbar-width: none;
@@ -857,7 +859,8 @@
   }
 
   &__list {
-    overflow: hidden auto;
+    @include inner-scroll;
+
     scrollbar-width: none;
 
     > p {
@@ -968,7 +971,9 @@
       gap: 0.5rem;
       margin: 0;
       padding: 0.5rem 0;
-      overflow: hidden auto;
+
+      @include inner-scroll;
+
       list-style: none;
       scrollbar-width: none;
     }

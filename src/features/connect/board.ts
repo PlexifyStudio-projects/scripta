@@ -13,8 +13,8 @@ export interface Grid {
   rows: number;
 }
 export const WIDE: Grid = { columns: 6, rows: 6 };
-/** En un teléfono, menos filas y casillas más grandes */
-export const NARROW: Grid = { columns: 6, rows: 4 };
+/** En un teléfono, menos casillas y más grandes, con una columna justo en el centro */
+export const NARROW: Grid = { columns: 5, rows: 4 };
 
 /**
  * Un punto del plano, en medias casillas: los centros de las casillas son impares y las
@@ -65,10 +65,10 @@ export function scatter(names: readonly TileName[], grid: Grid, random: Random):
     index % columns,
     Math.floor(index / columns),
   ]);
-  const hub: Place = [
-    columns / 2 - (random() < 0.5 ? 1 : 0),
-    rows / 2 - (random() < 0.5 ? 1 : 0),
-  ];
+  // Con un número impar de casillas hay una en medio; con uno par, dos.
+  const middle = (size: number) =>
+    size % 2 ? (size - 1) / 2 : size / 2 - (random() < 0.5 ? 1 : 0);
+  const hub: Place = [middle(columns), middle(rows)];
   const layout = new Map<TileName, Place>([['scripta', hub]]);
   shuffle(names, random)
     .filter((name) => name !== 'scripta')

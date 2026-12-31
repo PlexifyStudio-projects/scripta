@@ -213,7 +213,9 @@
 
     &__main {
       padding: 1.125rem 1.25rem 1.25rem;
-      overflow: hidden auto;
+
+      @include inner-scroll;
+
       border-radius: 0 1.375rem 1.375rem 0;
       scrollbar-width: none;
     }

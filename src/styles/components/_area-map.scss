@@ -210,7 +210,9 @@
 
   &__people {
     padding-inline: 0.625rem;
-    overflow: hidden auto;
+
+    @include inner-scroll;
+
     scrollbar-width: none;
 
     @container ops (max-width: 40rem) {

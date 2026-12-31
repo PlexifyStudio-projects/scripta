@@ -44,12 +44,10 @@
   --font-app: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   --radius-sheet: 1.5rem;
 
-  // Alto de la barra inferior en móvil y de la superior en pantallas anchas.
-  --dock: 5.75rem;
-  --bar: 0rem;
+  // Alto de la barra de arriba.
+  --bar: 4rem;
 
   @include from('lg') {
-    --dock: 0rem;
     --bar: 5rem;
   }
 }

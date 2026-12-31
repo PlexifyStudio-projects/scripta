@@ -40,12 +40,28 @@
     display: grid;
   }
 
+  // En los móviles, los cuatro en fila a la derecha del teléfono.
+  @include below('lg') {
+    --branch: 0.625rem;
+
+    top: calc(var(--i) * 25% + 0.75%);
+    display: grid;
+    gap: 0.25rem 0.5rem;
+    align-content: center;
+    width: var(--beside);
+    height: 23.5%;
+    padding: 0.5rem 0.75rem;
+    border-radius: 1.125rem;
+  }
+
   // Los dos primeros, a la izquierda.
   &:nth-of-type(-n + 2) {
-    --side: -1;
+    @include from('lg') {
+      --side: -1;
 
-    right: calc(100% + var(--branch));
-    left: auto;
+      right: calc(100% + var(--branch));
+      left: auto;
+    }
   }
 
   // El ramal que la une al teléfono.
@@ -65,9 +81,11 @@
   }
 
   &:nth-of-type(-n + 2)::before {
-    right: auto;
-    left: 100%;
-    transform-origin: 100% 50%;
+    @include from('lg') {
+      right: auto;
+      left: 100%;
+      transform-origin: 100% 50%;
+    }
   }
 
   &[data-lit='true'] {
@@ -100,6 +118,11 @@
   .glyph {
     width: 2rem;
     height: 2rem;
+
+    @include below('lg') {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
   }
 
   &__words {
@@ -116,6 +139,17 @@
     span {
       color: var(--color-text-muted);
     }
+
+    @include below('lg') {
+      strong {
+        font-size: 0.9375rem;
+        line-height: 1.15;
+      }
+
+      span {
+        display: none;
+      }
+    }
   }
 
   &__detail {
@@ -123,6 +157,11 @@
     grid-column: 1 / -1;
     align-items: center;
     height: 2.25rem;
+
+    @include below('lg') {
+      height: 1.625rem;
+    }
+
     color: color-mix(in srgb, var(--front) 60%, var(--color-text));
     opacity: 0.45;
     transition: opacity 500ms;
@@ -133,7 +172,7 @@
   }
 
   &__number {
-    font-size: 1.75rem;
+    font-size: clamp(1.375rem, 5vw, 1.75rem);
     letter-spacing: -0.04em;
 
     [data-lit='true'] & {
@@ -161,7 +200,7 @@
 
   &__sign {
     width: 6.5rem;
-    height: 2.25rem;
+    height: 100%;
     overflow: visible;
 
     path {

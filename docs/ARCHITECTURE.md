@@ -115,7 +115,8 @@ tratamiento de color, `python tools/grade_photos.py <carpeta con los originales>
   se presentan con `Explorer`, `Mosaic` o `Reel`.
 - `features/ai-demo`: la prueba de dictado. Reproduce visitas inventadas; no graba. Empieza
   sola al llegar a ella y, desde que alguien la toca, manda esa persona.
-- `features/moments`: `Moments` son tres fotos de la visita, con su pie; `PhotoBand`, una sola
+- `features/moments`: `Moments` son las fotos de la visita, con su pie (en los
+  móviles, dos columnas que se cruzan); `PhotoBand`, una sola
   foto a todo lo ancho para abrir una sección de una subpágina.
 - Los iconos son trazos propios en `components/ui/Icon`, y la marca, en `components/ui/Logo`.
 - `python tools/build_map.py <carpeta geo>` genera `src/features/staff-map/region.json` (formas
@@ -134,9 +135,21 @@ tratamiento de color, `python tools/grade_photos.py <carpeta con los originales>
 
 ## El inicio
 
-- `features/journey`: al bajar, la página avanza de lado. Es CSS (`view-timeline`) en
+- `features/journey`: al bajar, la página avanza de lado; en los móviles cada escena sube y tapa
+  a la anterior. Es CSS (`view-timeline`) en
   `_journey.scss`; `steps.ts` guarda los mismos tiempos para que la barra salte a cada escena.
   Sin esa función del navegador, o con movimiento reducido, se desliza de lado a mano.
 - `features/staff-map`: el mapa del equipo con los colores de la aplicación
   (`$staff-map` y `$disciplines` en `_tokens.scss`). Se descarga aparte.
 - `features/audience`: una pestaña por público, con su pantalla y su foto.
+
+## En los móviles
+
+- El menú está arriba (`SiteHeader`) y se despliega debajo de la barra.
+- El dedo siempre mueve la página: las zonas con desplazamiento propio usan el mixin
+  `inner-scroll`, que con el dedo lo quita. Lo que haya que enseñar se recorre solo
+  (`ReferralView`).
+- Las pantallas dibujadas a un tamaño fijo se reducen con `hooks/useZoom`, no con divisiones de
+  CSS, que Safari no calcula igual.
+- Lo que se cuenta en pareja (ventana y teléfono, voz y nota, ScriptaAI y sus respuestas) cabe a
+  la vez en una pantalla.

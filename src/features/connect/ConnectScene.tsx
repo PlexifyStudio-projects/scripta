@@ -160,7 +160,7 @@ export function ConnectScene({ wide, state }: ConnectSceneProps) {
     return name === HUB || (state === 'on' && (linked(name) || now.root === name));
   };
   // La primera vez salen en cuanto Scripta se enciende; después, cuando se recogen las otras.
-  const base = now.id === 0 ? 260 : 700;
+  const base = now.id === 0 ? 260 : 460;
 
   const lines = turns.flatMap(({ id: turn, wires, root }, position) => {
     // Las de un turno anterior se recogen hacia donde nació el siguiente.
@@ -185,7 +185,12 @@ export function ConnectScene({ wide, state }: ConnectSceneProps) {
   return (
     <>
       <div className="connect__words">
-        <div key={words.title} className="connect__say" data-glyph={about ?? undefined}>
+        <div
+          key={words.title}
+          className="connect__say"
+          data-words=""
+          data-glyph={about ?? undefined}
+        >
           <h3>{words.title}</h3>
           <p>{words.text}</p>
         </div>

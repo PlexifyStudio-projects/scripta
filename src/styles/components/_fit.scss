@@ -1,34 +1,34 @@
 @use '../abstracts' as *;
 
-// Pantallas de escritorio que se ven enteras en cualquier portátil (components/ui/Fit).
-// `--fit-height` es el alto que se les deja.
+// Pantallas dibujadas a un tamaño fijo que se ven enteras en su hueco (components/ui/Fit).
+// `--fit-height` es el alto que se les deja y `--zoom` lo mide hooks/useZoom.
 .fit {
   width: 100%;
   min-height: 0;
   margin-inline: auto;
 
-  @include from('lg') {
+  // Su ancho lo pone el hueco, nunca la pantalla de dentro.
+  &[data-scaled='true'] {
     container-type: inline-size;
+    aspect-ratio: var(--w) / var(--h);
+  }
+
+  @include from('lg') {
     width: min(
       100%,
       var(--fit-height, calc(100svh - var(--bar) - 3rem)) * var(--w) / var(--h)
     );
-    aspect-ratio: var(--w) / var(--h);
   }
 
-  &__screen {
-    @include from('lg') {
-      width: calc(var(--w) * 1px);
-      height: calc(var(--h) * 1px);
-      transform: scale(calc(tan(atan2(100cqi, var(--w) * 1px))));
-      transform-origin: 0 0;
-    }
+  &[data-scaled='true'] &__screen {
+    width: calc(var(--w) * 1px);
+    height: calc(var(--h) * 1px);
+    transform: scale(var(--zoom));
+    transform-origin: 0 0;
 
     > .ops,
     > .emr {
-      @include from('lg') {
-        height: 100%;
-      }
+      height: 100%;
     }
   }
 }
@@ -36,16 +36,17 @@
 // Operations dentro de un teléfono dibujado: se compone a 372 px y se reduce entera, para
 // que nada se apriete en los más pequeños.
 .ops-phone {
+  position: relative;
   flex: 1;
-  container-type: size;
   min-height: 0;
   overflow: hidden;
 
-  > * {
-    --zoom: tan(atan2(100cqi, 372px));
-
+  > .ops {
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 372px;
-    height: calc(100cqb / var(--zoom));
+    height: calc(var(--tall) * 1px);
     transform: scale(var(--zoom));
     transform-origin: 0 0;
   }

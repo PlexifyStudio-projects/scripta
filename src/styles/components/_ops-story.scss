@@ -31,6 +31,57 @@
     }
   }
 
+  // En los móviles caben las dos cosas en una pantalla: ScriptaAI y quien le contesta.
+  @include below('lg') {
+    &__stage {
+      grid-template-rows: minmax(0, 1.22fr) minmax(0, 1fr);
+      gap: 0.625rem;
+      height: min(calc(100svh - var(--bar) - 1.5rem), 48rem);
+    }
+
+    .fit,
+    .fit__screen,
+    .ops,
+    .replies-phone {
+      height: 100%;
+      min-height: 0;
+    }
+
+    // Al contestar hace falta todo el sitio.
+    .ai-view {
+      grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr);
+      padding-bottom: 0.75rem;
+    }
+
+    .ai-view__write,
+    .ai-view__note,
+    .ai-view__asks li:nth-child(n + 3) {
+      display: none;
+    }
+
+    .replies-phone {
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .phone {
+      width: 100%;
+      max-width: 30rem;
+      height: 100%;
+      aspect-ratio: auto;
+      border-width: 0.3125rem;
+      border-radius: 1.75rem;
+    }
+
+    .phone__screen {
+      border-radius: 1.4375rem;
+      font-size: 0.875rem;
+    }
+
+    .phone__status {
+      display: none;
+    }
+  }
+
   &[data-told='true'] &__stage {
     height: 100svh;
     padding-top: calc(var(--bar) + 0.5rem);

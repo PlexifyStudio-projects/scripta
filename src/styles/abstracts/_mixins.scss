@@ -64,3 +64,13 @@
     background: var(--glass);
   }
 }
+
+/// Una zona con más contenido del que cabe, dentro de una pantalla dibujada. Con el ratón se
+/// recorre; con el dedo no, porque se quedaría con el gesto y la página no podría seguir.
+@mixin inner-scroll {
+  overflow: hidden auto;
+
+  @media (hover: none) and (pointer: coarse) {
+    overflow: hidden;
+  }
+}

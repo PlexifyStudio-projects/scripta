@@ -563,6 +563,117 @@
   }
 }
 
+// En los móviles, la voz y la nota caben en la misma pantalla: se habla y se ve escribir.
+@include below('lg') {
+  .ai-demo {
+    border-radius: 1.75rem;
+
+    &__voice {
+      grid-template-rows: auto auto;
+      grid-template-columns: 6.75rem minmax(0, 1fr);
+      gap: 0.625rem 1rem;
+      align-items: center;
+      padding: 0.875rem 0.875rem 0.375rem;
+    }
+
+    &__visits {
+      flex-wrap: nowrap;
+      grid-column: 1 / -1;
+      gap: 0.375rem;
+
+      button {
+        flex: 1;
+        gap: 0.375rem;
+        justify-content: center;
+        padding-inline: 0.375rem;
+        font-size: 0.8125rem;
+        line-height: 1.1;
+
+        strong {
+          display: none;
+        }
+      }
+    }
+
+    &__orb {
+      width: 6.75rem;
+    }
+
+    &__mic {
+      width: 64%;
+      font-size: 0.8125rem;
+
+      .icon {
+        width: 1.375rem;
+        height: 1.375rem;
+      }
+    }
+
+    &__speech {
+      height: 6.75rem;
+      font-size: 1.0625rem;
+    }
+
+    &__hint {
+      font-size: 1.375rem;
+    }
+
+    &__sent {
+      font-size: 0.75rem;
+    }
+
+    &__meter {
+      display: none;
+    }
+
+    &__note {
+      margin: 0.5rem;
+      padding: 0.875rem 1rem;
+      border-radius: 1.25rem;
+
+      dt {
+        font-size: 0.75rem;
+      }
+
+      dd {
+        font-size: 0.8125rem;
+        line-height: 1.35;
+      }
+    }
+
+    &__head {
+      flex-wrap: nowrap;
+      padding-bottom: 0.625rem;
+
+      strong {
+        font-size: 1.0625rem;
+        line-height: 1.2;
+      }
+
+      span {
+        font-size: 0.75rem;
+      }
+    }
+
+    &__status {
+      flex: none;
+    }
+
+    &__row {
+      gap: 0;
+      min-height: 3.625rem;
+      padding-block: 0.3125rem;
+    }
+
+    &__foot {
+      gap: 0.5rem;
+      min-height: 3.5rem;
+      padding-top: 0.625rem;
+      font-size: 0.875rem;
+    }
+  }
+}
+
 @keyframes ai-voice {
   0% {
     transform: scaleY(0.14);

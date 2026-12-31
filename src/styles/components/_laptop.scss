@@ -32,16 +32,16 @@
     top: 0;
     left: 0;
     container: laptop / inline-size;
-    width: 32rem;
-    aspect-ratio: 1.6;
+    width: 51rem;
+    aspect-ratio: 302 / 196.5;
     overflow: hidden;
-    border-radius: 0.375rem;
+    border-radius: 0.625rem 0.625rem 0.125rem 0.125rem;
     cursor: auto;
     transform-origin: 0 0;
     visibility: hidden;
 
     @media (width < 48rem) {
-      width: 24rem;
+      width: 35rem;
     }
   }
 
@@ -64,111 +64,196 @@
   }
 }
 
-// La pantalla y, encima, el botón que hace lo mismo que la tecla.
-.paperwork {
-  position: relative;
-  height: 100%;
+// El botón que hace lo mismo que la tecla, debajo del portátil.
+.laptop-go {
+  z-index: 1;
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  justify-self: center;
+  min-height: 2.75rem;
+  margin-top: -0.25rem;
+  padding-inline: 1.125rem 0.5rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background-color: var(--color-brand);
+  box-shadow: 0 0.75rem 1.5rem -0.5rem
+    color-mix(in srgb, var(--color-brand) 70%, transparent);
+  color: var(--color-on-brand);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color var(--time-fast),
+    scale var(--time-base) var(--ease-spring);
 
-  > button {
+  @include from('lg') {
     position: absolute;
-    right: 0.625rem;
-    bottom: 0.625rem;
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    min-height: 2.25rem;
-    padding-inline: 0.875rem 0.4375rem;
-    border: 0;
-    border-radius: 1.5rem;
-    background-color: var(--color-night);
-    box-shadow: 0 0.5rem 1.25rem -0.25rem
-      color-mix(in srgb, var(--color-night) 60%, transparent);
-    color: var(--color-on-brand);
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: 700;
-    cursor: pointer;
+    bottom: -0.625rem;
+    left: 50%;
+    translate: -50%;
+  }
 
-    @container laptop (max-width: 26rem) {
-      right: 0.5rem;
-      left: 0.5rem;
-      justify-content: center;
-      min-height: 2.75rem;
-      font-size: 1rem;
-    }
+  &:hover {
+    background-color: var(--color-brand-strong);
+  }
 
-    &:hover {
-      background-color: var(--color-brand);
-    }
+  &:active {
+    scale: 0.96;
+  }
 
-    &:focus-visible {
-      @include focus-ring;
-    }
+  &:focus-visible {
+    @include focus-ring;
   }
 
   kbd {
-    padding: 0.125rem 0.5rem;
+    padding: 0.1875rem 0.625rem;
     border-radius: 1rem;
-    background-color: color-mix(in srgb, var(--color-background) 22%, transparent);
+    background-color: color-mix(in srgb, var(--color-background) 20%, transparent);
     font: inherit;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
+}
+
+/// Un botón de la barra o de las herramientas.
+@mixin books-button {
+  display: flex;
+  gap: 0.3125rem;
+  align-items: center;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--app-edge);
+  border-radius: 0.5rem;
+  background-color: var(--color-background);
+  color: var(--app-slate);
+  font-size: 0.6875rem;
+  font-weight: 650;
+  white-space: nowrap;
 }
 
 // La contabilidad, como en la aplicación (features/laptop/Accounting).
 .books {
   position: relative;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   height: 100%;
-  background-color: var(--color-mist);
-  color: var(--app-text);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--app-edge) 82%, var(--app-tint)),
+    var(--app-page) 45%,
+    var(--color-background)
+  );
+  color: var(--app-ink);
   font-size: 0.75rem;
   line-height: 1.3;
+
+  .icon {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  // Lo que no cabe en un móvil.
+  [data-extra='true'] {
+    @container laptop (max-width: 40rem) {
+      display: none;
+    }
+  }
+
+  // La barra del sistema, con la cámara en medio.
+  &__system {
+    position: relative;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    height: 1.375rem;
+    padding-inline: 0.875rem;
+    background-color: var(--app-ink);
+    color: var(--color-on-brand);
+    font-size: 0.625rem;
+
+    span {
+      color: inherit;
+    }
+
+    span:nth-of-type(4) {
+      margin-inline-start: auto;
+    }
+
+    &::after {
+      position: absolute;
+      top: -1px;
+      left: 50%;
+      width: 6.5rem;
+      height: 1.25rem;
+      border-radius: 0 0 0.5rem 0.5rem;
+      background-color: var(--app-notch);
+      translate: -50%;
+      content: '';
+    }
+  }
 
   &__bar {
     display: flex;
     gap: 0.375rem;
     align-items: center;
-    padding: 0.4375rem 0.75rem;
-    border-bottom: 1px solid var(--app-line);
+    padding: 0.4375rem 0.875rem;
+    border-bottom: 1px solid var(--app-edge);
     background-color: var(--color-background);
 
     .logo {
-      width: 1.5rem;
-      height: 1.5rem;
+      width: 1.625rem;
+      height: 1.625rem;
       margin-inline-end: 0.25rem;
     }
 
-    span {
-      display: flex;
-      gap: 0.25rem;
-      align-items: center;
-      padding: 0.3125rem 0.625rem;
-      border: 1px solid var(--app-line);
-      border-radius: 0.5rem;
-      color: var(--app-label);
-      font-size: 0.6875rem;
-      font-weight: 650;
+    > span {
+      @include books-button;
     }
 
-    [data-on='true'] {
+    > [data-on='true'] {
       border-color: transparent;
       background: linear-gradient(90deg, var(--app-blue), var(--app-cyan));
       color: var(--color-on-brand);
     }
 
-    .icon {
-      width: 0.875rem;
-      height: 0.875rem;
+    > .books__help {
+      margin-inline: auto;
+
+      @container laptop (max-width: 40rem) {
+        display: none;
+      }
     }
 
-    > i {
+    p {
+      display: flex;
+      gap: 0.4375rem;
+      align-items: center;
+
+      @container laptop (max-width: 40rem) {
+        margin-inline-start: auto;
+      }
+    }
+
+    p span {
+      color: var(--app-slate);
+      font-size: 0.625rem;
+
+      @container laptop (max-width: 40rem) {
+        display: none;
+      }
+    }
+
+    p strong {
+      display: block;
+      color: var(--app-ink);
+      font-size: 0.6875rem;
+    }
+
+    i {
       display: grid;
       place-items: center;
       width: 1.625rem;
       height: 1.625rem;
-      margin-inline-start: auto;
       border-radius: 0.5rem;
       background-color: var(--app-blue);
       color: var(--color-on-brand);
@@ -180,10 +265,10 @@
 
   &__page {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.625rem;
     align-content: start;
     min-height: 0;
-    padding: 0.5rem 0.75rem;
+    padding: 0.75rem 1.125rem;
     overflow: hidden;
     animation: emr-in 420ms var(--ease-out);
   }
@@ -191,93 +276,194 @@
   &__title {
     display: flex;
     gap: 0.625rem;
-    align-items: baseline;
+    align-items: center;
 
-    strong {
-      font-size: 1.125rem;
-      letter-spacing: -0.025em;
+    > p:first-child {
+      display: grid;
+      gap: 0.0625rem;
+      margin-inline-end: auto;
     }
 
-    small {
-      color: var(--app-label);
-      font-size: 0.6875rem;
+    strong {
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
 
-      @container laptop (max-width: 26rem) {
-        display: none;
+    span {
+      color: var(--app-slate);
+    }
+
+    > p:first-child small {
+      display: flex;
+      gap: 0.375rem;
+      align-items: center;
+      color: var(--app-slate);
+      font-size: 0.5625rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+
+      &::before {
+        width: 1.125rem;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, var(--app-blue), var(--app-teal));
+        content: '';
       }
     }
   }
 
+  &__period {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.3125rem 0.75rem 0.3125rem 0.3125rem;
+    border: 1px solid var(--app-edge);
+    border-radius: 0.625rem;
+    background-color: var(--color-background);
+    font-weight: 700;
+
+    @container laptop (max-width: 40rem) {
+      display: none;
+    }
+
+    span {
+      color: var(--app-ink);
+      font-size: 0.6875rem;
+    }
+
+    small {
+      display: block;
+      color: var(--app-faint);
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    i {
+      display: grid;
+      place-items: center;
+      width: 1.625rem;
+      height: 1.625rem;
+      border-radius: 0.4375rem;
+      background-color: var(--app-tint);
+      color: var(--app-blue);
+    }
+  }
+
+  &__title > .books__excel {
+    @include books-button;
+
+    padding-block: 0.5625rem;
+    border-color: transparent;
+    background-color: var(--app-excel);
+    color: var(--color-on-brand);
+  }
+
   &__stats {
     display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.625rem;
     padding: 0;
-    grid-template-columns: 1fr 1fr 1fr 1.35fr;
-    gap: 0.4375rem;
+    list-style: none;
+
+    @container laptop (max-width: 40rem) {
+      gap: 0.4375rem;
+    }
 
     li {
       --tone: var(--app-blue);
 
+      position: relative;
       display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 0 0.5rem;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0 0.625rem;
       align-items: center;
-      padding: 0.4375rem 0.5rem;
-      border: 1px solid var(--app-line);
-      border-top: 0.1875rem solid var(--tone);
-      border-radius: 0.5rem;
+      padding: 0.625rem 0.75rem;
+
+      @container laptop (max-width: 40rem) {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0.5rem 0.625rem;
+      }
+
+      border: 1px solid var(--app-edge);
+      border-radius: 0.75rem;
       background-color: var(--color-background);
+
+      &::before {
+        position: absolute;
+        top: -1px;
+        left: 0.75rem;
+        width: 1.75rem;
+        height: 3px;
+        border-radius: 0 0 3px 3px;
+        background-color: var(--tone);
+        content: '';
+      }
     }
 
-    [data-tone='visits'] {
-      --tone: var(--app-scheduled);
-    }
-
-    [data-tone='cosigns'] {
+    [data-tone='violet'] {
       --tone: var(--app-violet);
     }
 
-    [data-tone='total'] {
-      --tone: var(--color-asking-dot);
+    [data-tone='green'] {
+      --tone: var(--app-green);
+    }
+
+    [data-tone='amber'] {
+      --tone: var(--app-amber);
     }
 
     i {
       display: grid;
       grid-row: span 2;
       place-items: center;
-      width: 1.625rem;
-      height: 1.625rem;
-      border-radius: 0.4375rem;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.5625rem;
       background-color: color-mix(in srgb, var(--tone) 13%, transparent);
       color: var(--tone);
 
-      @container laptop (max-width: 26rem) {
+      @container laptop (max-width: 40rem) {
         display: none;
       }
     }
 
-    .icon {
-      width: 1rem;
-      height: 1rem;
+    i .icon {
+      width: 1.125rem;
+      height: 1.125rem;
     }
 
     strong {
-      font-size: 1rem;
+      font-size: 1.0625rem;
+      font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.15;
       animation: books-count 520ms var(--ease-spring);
+
+      @container laptop (max-width: 40rem) {
+        font-size: 0.875rem;
+      }
     }
 
     small {
-      color: var(--app-label);
-      font-size: 0.625rem;
+      color: var(--app-faint);
+      font-size: 0.5625rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
   }
 
   &__card {
     overflow: hidden;
-    border: 1px solid var(--app-line);
-    border-radius: 0.625rem;
+    border: 1px solid var(--app-edge);
+    border-radius: 0.75rem;
     background-color: var(--color-background);
+    box-shadow: 0 0.25rem 1rem -0.5rem color-mix(in srgb, var(--app-ink) 18%, transparent);
 
     table {
       width: 100%;
@@ -286,26 +472,39 @@
 
     th,
     td {
-      height: 1.6875rem;
+      height: 2.1875rem;
       padding-inline: 0.75rem;
-      border-top: 1px solid var(--app-line);
+      border-top: 1px solid var(--app-page);
+      color: var(--app-slate);
+      font-size: 0.6875rem;
       text-align: start;
+      white-space: nowrap;
+    }
+
+    tbody th {
+      color: var(--app-ink);
+      font-size: 0.75rem;
+      font-weight: 700;
     }
 
     thead th {
-      height: 1.375rem;
-      background-color: var(--color-mist);
-      color: var(--app-label);
-      font-size: 0.625rem;
+      height: 1.625rem;
+      border-top: 1px solid var(--app-edge);
+      background-color: var(--app-page);
+      color: var(--app-slate);
+      font-size: 0.5625rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
 
     th > i {
       display: inline-grid;
       place-items: center;
-      width: 1.25rem;
-      height: 1.25rem;
-      margin-inline-end: 0.4375rem;
-      border-radius: 0.375rem;
+      width: 1.5rem;
+      height: 1.5rem;
+      margin-inline-end: 0.5rem;
+      border-radius: 0.4375rem;
       background-color: var(--app-tint);
       color: var(--app-blue);
       font-size: 0.5625rem;
@@ -314,103 +513,111 @@
 
     b {
       display: inline-block;
+      color: var(--app-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    b[data-due='true'] {
+      color: var(--app-due);
     }
 
     // Lo que acaba de entrar con la visita.
-    [data-fresh='true'] {
-      background-color: var(--color-yes);
-      color: var(--color-yes-text);
-      animation: emr-in 700ms var(--ease-out);
+    [data-fresh='true'] > * {
+      background-color: var(--app-tint);
+      animation: books-fresh 1600ms var(--ease-out);
+    }
 
-      b {
-        animation: books-count 620ms var(--ease-spring) 320ms backwards;
-      }
+    [data-fresh='true'] b {
+      animation: books-count 620ms var(--ease-spring) 320ms backwards;
     }
   }
 
-  &__card--bill {
-    th,
-    td {
-      height: 2.125rem;
+  // El estado de la factura: un punto y su nombre.
+  em {
+    --tone: var(--app-slate);
+
+    display: inline-flex;
+    gap: 0.375rem;
+    align-items: center;
+    padding: 0.1875rem 0.5rem;
+    border-radius: 0.4375rem;
+    background-color: color-mix(in srgb, var(--tone) 12%, transparent);
+    color: color-mix(in srgb, var(--tone) 78%, var(--app-ink));
+    font-size: 0.625rem;
+    font-style: normal;
+    font-weight: 700;
+    animation: books-count 520ms var(--ease-spring);
+
+    &::before {
+      width: 0.3125rem;
+      height: 0.3125rem;
+      border-radius: 50%;
+      background-color: var(--tone);
+      box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--tone) 24%, transparent);
+      content: '';
     }
+
+    &[data-status='Sent'] {
+      --tone: var(--app-blue);
+    }
+
+    &[data-status='Partially Paid'] {
+      --tone: var(--app-amber);
+    }
+
+    &[data-status='Paid'] {
+      --tone: var(--app-green);
+    }
+  }
+
+  [data-tier] {
+    --tone: var(--app-green);
+
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 0.375rem;
+    background-color: color-mix(in srgb, var(--tone) 16%, transparent);
+    color: color-mix(in srgb, var(--tone) 70%, var(--app-ink));
+    font-size: 0.625rem;
+    font-style: normal;
+    font-weight: 800;
+  }
+
+  [data-tier='B'] {
+    --tone: var(--app-blue);
+  }
+
+  [data-tier='C'] {
+    --tone: var(--app-amber);
   }
 
   &__tools {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.375rem;
     align-items: center;
-    padding: 0.375rem 0.75rem;
+    padding: 0.5rem 0.75rem;
 
-    strong {
-      font-size: 0.9375rem;
-      letter-spacing: -0.02em;
+    @container laptop (max-width: 40rem) {
+      display: none;
     }
 
     > span {
-      padding: 0.125rem 0.4375rem;
-      border: 1px solid var(--app-line);
-      border-radius: 0.375rem;
-      color: var(--app-label);
-      font-weight: 600;
+      @include books-button;
     }
 
-    > span:nth-child(3) {
-      display: flex;
-      flex: 0 0 9rem;
-      gap: 0.25rem;
-      align-items: center;
-      margin-inline-start: auto;
+    > .books__search {
+      flex: 1;
+      margin-inline-start: 0.375rem;
+      color: var(--app-faint);
       font-weight: 500;
-
-      @container laptop (max-width: 26rem) {
-        display: none;
-      }
     }
 
-    .icon {
-      width: 0.875rem;
-      height: 0.875rem;
-    }
-
-    em {
-      padding: 0.1875rem 0.5rem;
-      border-radius: 0.4375rem;
-      background-color: var(--color-mist);
-      color: var(--app-label);
-      font-size: 0.6875rem;
-      font-style: normal;
-      font-weight: 700;
-      animation: books-count 520ms var(--ease-spring);
-
-      &[data-tone='open'] {
-        background-color: var(--color-yes);
-        color: var(--color-yes-text);
-      }
-
-      &[data-tone='sent'] {
-        background-color: var(--app-tint);
-        color: var(--app-blue);
-      }
-    }
-  }
-
-  &__due {
-    display: flex;
-    gap: 0.5rem;
-    align-items: baseline;
-    justify-content: end;
-    padding: 0.5rem 0.75rem;
-    border-top: 1px solid var(--app-line);
-    background-color: var(--color-mist);
-
-    span {
-      margin-inline-end: auto;
-      color: var(--app-label);
-    }
-
-    strong {
-      font-size: 1.1875rem;
-      letter-spacing: -0.03em;
+    > .books__do {
+      border-color: transparent;
+      background-color: var(--app-blue);
+      color: var(--color-on-brand);
     }
   }
 
@@ -441,6 +648,12 @@
       color: var(--color-on-brand);
       stroke-width: 3;
     }
+  }
+}
+
+@keyframes books-fresh {
+  from {
+    background-color: color-mix(in srgb, var(--app-green) 42%, var(--color-background));
   }
 }
 

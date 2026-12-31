@@ -8,7 +8,6 @@
   // `100vw` cuenta la barra vertical y el sitio visible no: sin este recorte, las piezas
   // que van de borde a borde sacarían una barra horizontal.
   overflow-x: clip;
-  padding-bottom: var(--dock);
   background-color: var(--color-background);
 
   &__skip {

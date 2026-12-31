@@ -17,6 +17,7 @@ import {
   ROWS,
   SCREEN,
   STRIDE,
+  UP_DOWN,
   buildLaptop,
   keys,
 } from '@/features/laptop/geometry';
@@ -35,6 +36,30 @@ export interface Laptop {
   destroy: () => void;
 }
 
+/** Lo que lleva encima cada tecla de dos signos */
+const SHIFTED: Partial<Record<string, string>> = {
+  '`': '~',
+  '1': '!',
+  '2': '@',
+  '3': '#',
+  '4': '$',
+  '5': '%',
+  '6': '^',
+  '7': '&',
+  '8': '*',
+  '9': '(',
+  '0': ')',
+  '-': '_',
+  '=': '+',
+  '[': '{',
+  ']': '}',
+  '\\': '|',
+  ';': ':',
+  '’': '”',
+  ',': '<',
+  '.': '>',
+  '/': '?',
+};
 /** Lo que dura la onda de color al pulsar, en segundos */
 const WAVE = 1.4;
 
@@ -51,15 +76,31 @@ function drawArt(): HTMLCanvasElement {
   ROWS.forEach((row, line) => {
     let at = 0;
     row.forEach(([label, size]) => {
-      const x = ((at + size / 2) / 14.5) * width;
+      const [from, to] = [at, at + size].map((place) => (place / 14.5) * width);
+      if (from === undefined || to === undefined) return;
+      const y = (part: number) => ((line + part) / 6) * height;
+      const middle = (from + to) / 2;
       at += size;
-      const long = label.length > 1;
-      pen.font = `700 ${long ? '38' : '74'}px system-ui, sans-serif`;
-      pen.fillText(
-        label === 'enter' ? 'enter ↵' : label,
-        x,
-        ((line + 0.52) / 6) * height,
-      );
+      const write = (text: string, px: number, left: number, top: number) => {
+        pen.font = `${px > 50 ? '500' : '600'} ${String(px)}px system-ui, sans-serif`;
+        pen.fillText(text, left, top);
+      };
+      const second = SHIFTED[label];
+      if (label === UP_DOWN) {
+        write('▴', 34, middle, y(0.3));
+        write('▾', 34, middle, y(0.72));
+      } else if (label === '◂' || label === '▸') write(label, 34, middle, y(0.72));
+      else if (second) {
+        write(second, 44, middle, y(0.32));
+        write(label, 44, middle, y(0.7));
+      } else if (/^F\d/.test(label)) write(label, 34, middle, y(0.55));
+      else if (label.length > 1) {
+        // Los nombres largos, en la esquina de fuera, como en un teclado de verdad.
+        const first = middle < width / 2;
+        pen.textAlign = first ? 'left' : 'right';
+        write(label, 32, first ? from + 26 : to - 26, y(0.72));
+        pen.textAlign = 'center';
+      } else write(label, 66, middle, y(0.52));
     });
   });
   // El logo, con los mismos trazos que en el resto del sitio.

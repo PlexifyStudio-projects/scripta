@@ -41,28 +41,36 @@ const groups: readonly {
 ];
 
 /**
- * Barra flotante. En pantallas grandes va arriba; en móvil, los mismos enlaces quedan
- * abajo, al alcance del pulgar.
+ * Barra flotante, siempre arriba. En los móviles deja a la vista la demo y un botón que
+ * despliega el resto de enlaces.
  */
 export function SiteHeader() {
   const [open, setOpen] = useState<string | null>(null);
-  const navRef = useRef<HTMLElement>(null);
+  // El menú desplegado de los móviles.
+  const [sheet, setSheet] = useState(false);
+  const ref = useRef<HTMLElement>(null);
   const close = () => {
     setOpen(null);
+    setSheet(false);
   };
 
   useEffect(() => {
-    if (!open) return;
+    if (!open && !sheet) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       setOpen(null);
-      navRef.current
-        ?.querySelector<HTMLElement>(`[aria-controls="menu-${open}"]`)
+      if (!open) setSheet(false);
+      ref.current
+        ?.querySelector<HTMLElement>(
+          `[aria-controls="${open ? `menu-${open}` : 'main-menu'}"]`,
+        )
         ?.focus();
     };
     const handlePointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !navRef.current?.contains(event.target))
+      if (event.target instanceof Node && !ref.current?.contains(event.target)) {
         setOpen(null);
+        setSheet(false);
+      }
     };
     document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('pointerdown', handlePointerDown);
@@ -70,10 +78,10 @@ export function SiteHeader() {
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('pointerdown', handlePointerDown);
     };
-  }, [open]);
+  }, [open, sheet]);
 
   return (
-    <header className="site-header">
+    <header ref={ref} className="site-header">
       <Link
         className="site-header__brand"
         translate="no"
@@ -84,7 +92,33 @@ export function SiteHeader() {
         <Logo />
         {site.name}
       </Link>
-      <nav ref={navRef} className="site-header__nav" aria-label="Main">
+      <Link
+        className="site-header__demo"
+        to={pages.contact.path}
+        viewTransition
+        onClick={close}
+      >
+        Book a demo
+      </Link>
+      <button
+        type="button"
+        className="site-header__toggle"
+        aria-label="Menu"
+        aria-expanded={sheet}
+        aria-controls="main-menu"
+        onClick={() => {
+          setOpen(null);
+          setSheet(!sheet);
+        }}
+      >
+        <span aria-hidden="true" />
+      </button>
+      <nav
+        id="main-menu"
+        className="site-header__nav"
+        aria-label="Main"
+        data-open={sheet}
+      >
         {groups.map(({ id, label, icon, pages: links, feature }) => (
           <div key={id} className="site-header__group">
             <button
@@ -148,8 +182,7 @@ export function SiteHeader() {
           <span className="site-header__symbol">
             <Icon name="list" />
           </span>
-          <span className="site-header__long">What’s included</span>
-          <span className="site-header__short">Included</span>
+          What’s included
         </NavLink>
         <NavLink
           className="site-header__item site-header__item--main"
@@ -160,8 +193,7 @@ export function SiteHeader() {
           <span className="site-header__symbol">
             <Icon name="calendar" />
           </span>
-          <span className="site-header__long">Book a demo</span>
-          <span className="site-header__short">Demo</span>
+          Book a demo
         </NavLink>
       </nav>
     </header>

@@ -20,6 +20,9 @@ const menu: readonly (readonly [EmrView, string, IconName])[] = [
   ['referral', 'New Referral', 'spark'],
 ];
 
+/** Lo que mide la ventana reducida */
+const MINI = [430, 712] as const;
+
 interface EmrWindowProps {
   initial?: EmrView;
   /** El paciente ya firmó la visita de ahora */
@@ -27,6 +30,8 @@ interface EmrWindowProps {
   /** El alta de un paciente se hace sola la primera vez */
   plays?: boolean;
   onRead?: (read: readonly Reading[]) => void;
+  /** En los móviles va reducida, al lado de otra cosa */
+  mini?: boolean;
 }
 
 /** La cuenta de una terapeuta en el ordenador, con las pantallas de la aplicación. */
@@ -35,6 +40,7 @@ export function EmrWindow({
   signed = false,
   plays = false,
   onRead,
+  mini = false,
 }: EmrWindowProps) {
   const [moves] = useState(() => document.documentElement.classList.contains('motion'));
   const [view, setView] = useState(initial);
@@ -48,7 +54,7 @@ export function EmrWindow({
   };
 
   return (
-    <Fit width={1040} height={640}>
+    <Fit width={1040} height={640} small={mini ? MINI : undefined}>
       <div
         className="emr"
         role="group"

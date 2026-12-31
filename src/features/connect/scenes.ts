@@ -39,7 +39,8 @@ export function lightScenes(stage: HTMLElement, place: number): void {
     if (drawing)
       drawing.style.opacity = Math.max(
         FAINT,
-        ramp(since, CLOSED_AT - 1.04, -0.02),
+        // Se va viendo mientras la línea aún lo está dibujando.
+        ramp(since, DRAWN_AT - 1, CLOSED_AT - 1.04),
       ).toFixed(3);
   });
 }

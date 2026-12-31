@@ -94,8 +94,8 @@
     position: relative;
     isolation: isolate;
     display: grid;
-    gap: calc(var(--space-lg) * 1.5);
-    padding-block: 6rem 3rem;
+    gap: 2.75rem;
+    padding-block: calc(var(--bar) + 1.25rem) 2.5rem;
 
     @include from('lg') {
       grid-template-columns: minmax(0, clamp(18rem, 33vw, 25rem)) minmax(0, 1fr);

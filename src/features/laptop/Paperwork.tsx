@@ -87,14 +87,12 @@ export function Paperwork({ ref }: { ref?: Ref<PaperworkHandle> }) {
           else laptop.current?.press(key);
         }}
       >
-        <div className="paperwork" role="group" aria-label="What one visit leaves done">
-          <Accounting step={step} />
-          <button type="button" onClick={byHand}>
-            {actions[step] ?? 'See it again'}
-            <kbd>Enter ↵</kbd>
-          </button>
-        </div>
+        <Accounting step={step} />
       </LaptopView>
+      <button type="button" className="laptop-go" onClick={byHand}>
+        {actions[step] ?? 'See it again'}
+        <kbd>return ↵</kbd>
+      </button>
       <ul className="laptop-notes">
         {notes.map(([icon, amount, title, text], index) => (
           <li

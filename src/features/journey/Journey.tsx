@@ -19,8 +19,8 @@ const at = (step: number) => ({ '--step': step }) as CSSProperties;
 
 /**
  * Un caso de principio a fin. Al bajar, la página avanza de lado y cada escena se
- * completa con el desplazamiento. Todo el movimiento es CSS; donde no existe, el
- * recorrido se desliza con el dedo o con la barra.
+ * completa con el desplazamiento; en los móviles, cada una sube y tapa a la anterior. Todo el
+ * movimiento es CSS.
  */
 export function Journey() {
   const rootRef = useRef<HTMLElement>(null);
@@ -34,6 +34,17 @@ export function Journey() {
     const smooth = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       ? 'auto'
       : 'smooth';
+    const track = view.firstElementChild;
+    if (track && getComputedStyle(track).flexDirection === 'column') {
+      window.scrollTo({
+        top:
+          root.getBoundingClientRect().top +
+          window.scrollY +
+          (track.clientHeight / steps.length) * index,
+        behavior: smooth,
+      });
+      return;
+    }
     // Con sitio de sobra, el recorrido va ligado a la página; sin él, se desliza solo.
     if (room > view.offsetHeight)
       window.scrollTo({

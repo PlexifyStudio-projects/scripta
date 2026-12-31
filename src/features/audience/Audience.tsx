@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useState } from 'react';
-import { Choices } from '@/components/ui/Choices/Choices';
+import type { IconName } from '@/components/ui/Icon/Icon';
 import { Icon } from '@/components/ui/Icon/Icon';
 import { MediaSlot } from '@/components/ui/MediaSlot/MediaSlot';
 import { SigningPhone } from '@/features/phone/SigningPhone';
@@ -9,6 +9,9 @@ import { Suite } from '@/features/suite/Suite';
 
 interface Group {
   name: string;
+  icon: IconName;
+  /** Para quién es, en dos o tres palabras */
+  who: string;
   promise: string;
   gains: readonly string[];
   media: string;
@@ -21,15 +24,17 @@ interface Group {
 const groups: readonly Group[] = [
   {
     name: 'Therapists',
+    icon: 'person',
+    who: 'You and your day',
     promise: 'Finish the note before you leave the house, and have your evening back.',
     gains: [
       'The day’s patients on your phone, even offline',
       'Tests that add themselves up',
       'Save your signature once. It goes on every note',
     ],
-    media: 'therapist-at-home',
-    alt: 'A therapist working with a patient at home',
-    focus: '60% 38%',
+    media: 'home-visit',
+    alt: 'A therapist helps a man stand up in his living room, full of books and pictures',
+    focus: '100% 40%',
     screen: (
       <div className="audience__phones">
         <TodayPhone />
@@ -39,6 +44,8 @@ const groups: readonly Group[] = [
   },
   {
     name: 'Starting your own',
+    icon: 'spark',
+    who: 'Your first patients',
     promise: 'Your first patient and your first invoice, without hiring an office.',
     gains: [
       'New patients filled in from their papers',
@@ -52,6 +59,8 @@ const groups: readonly Group[] = [
   },
   {
     name: 'Staffing companies',
+    icon: 'team',
+    who: 'Agencies and pay',
     promise: 'Cover the case, bill the agency and pay the therapist from the same visit.',
     gains: [
       'Rates by agency and by therapist',
@@ -65,6 +74,8 @@ const groups: readonly Group[] = [
   },
   {
     name: 'Clinics and hospitals',
+    icon: 'shield',
+    who: 'The whole staff',
     promise: 'See every patient, every therapist and every pending note.',
     gains: [
       'Certifications in order of urgency',
@@ -85,26 +96,37 @@ export function Audience() {
 
   return (
     <div className="audience">
-      <Choices
-        chosen={chosen}
-        onChoose={setChosen}
-        items={groups.map(({ name, promise, gains }) => ({
-          name,
-          content: (
-            <>
-              <p>{promise}</p>
-              <ul>
-                {gains.map((gain) => (
-                  <li key={gain}>
-                    <Icon name="check" />
-                    {gain}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ),
-        }))}
-      />
+      <div className="audience__pick">
+        <div className="audience__tabs" role="group" aria-label="Who are you?">
+          {groups.map(({ name, icon, who }, index) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={index === chosen}
+              onClick={() => {
+                setChosen(index);
+              }}
+            >
+              <Icon name={icon} />
+              <strong>{name}</strong>
+              <span>{who}</span>
+            </button>
+          ))}
+        </div>
+        {group && (
+          <div key={group.name} className="audience__gains" aria-live="polite">
+            <p>{group.promise}</p>
+            <ul>
+              {group.gains.map((gain) => (
+                <li key={gain}>
+                  <Icon name="check" />
+                  {gain}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
       {group && (
         <div key={group.name} className="audience__stage">
           <div

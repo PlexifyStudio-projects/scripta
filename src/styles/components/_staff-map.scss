@@ -362,7 +362,8 @@
     flex: 1;
     min-height: 0;
     padding-bottom: 1rem;
-    overflow-y: auto;
+
+    @include inner-scroll;
 
     &:focus-visible {
       outline-offset: -3px;

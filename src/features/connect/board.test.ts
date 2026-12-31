@@ -42,7 +42,7 @@ describe.each(boards)('cuadrícula en $where', ({ grid }) => {
       // Scripta, en el centro y con su columna libre para la línea.
       const hub = layout.get('scripta');
       expect(places.filter(([x]) => x === hub?.[0])).toHaveLength(1);
-      expect([grid.columns / 2 - 1, grid.columns / 2]).toContain(
+      expect([Math.ceil(grid.columns / 2) - 1, Math.floor(grid.columns / 2)]).toContain(
         layout.get('scripta')?.[0],
       );
     }

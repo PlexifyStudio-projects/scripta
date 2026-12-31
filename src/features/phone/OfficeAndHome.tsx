@@ -20,7 +20,7 @@ export function OfficeAndHome() {
 
   return (
     <div className="office-home">
-      <EmrWindow signed={signed} />
+      <EmrWindow signed={signed} mini />
       <SigningPhone
         signed={signed}
         onSign={() => {

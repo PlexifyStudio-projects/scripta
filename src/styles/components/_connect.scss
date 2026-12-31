@@ -3,7 +3,8 @@
 // La historia de la línea: una escena por pantalla, y la línea que baja por todas ellas.
 // `--pitch` es el lado de una casilla y `--edge`, el margen de la página.
 .connect {
-  --pitch: min(calc((100vw - 2rem) / 6), calc((100svh - var(--dock) - 20.5rem) / 4));
+  --pitch: min(calc((100vw - 2rem) / 5), calc((100svh - var(--bar) - 19.5rem) / 4), 7rem);
+  --columns: 5;
   --rows: 4;
 
   position: relative;
@@ -12,6 +13,7 @@
 
   @include from('lg') {
     --edge: max(2.5rem, 50% - 42rem);
+    --columns: 6;
     --rows: 6;
     --pitch: min(
       calc((100vw - 5rem) / 12),
@@ -53,7 +55,7 @@
     align-items: center;
     justify-content: center;
     min-height: 100svh;
-    padding: var(--space-md) var(--space-sm) calc(var(--dock) + 1rem);
+    padding: calc(var(--bar) + 1rem) var(--space-sm) 1rem;
 
     @include from('lg') {
       height: 100svh;
@@ -92,6 +94,12 @@
     }
 
     &:has(.stories) {
+      // En un teléfono, el titular va arriba, el tablero en medio y la pregunta al alcance
+      // del pulgar.
+      @include below('lg') {
+        display: contents;
+      }
+
       @include from('lg') {
         width: min(29rem, 50% - var(--edge) - var(--pitch) * 0.5 - 1.5rem);
       }
@@ -127,7 +135,8 @@
   &__board {
     position: relative;
     flex: none;
-    width: calc(var(--pitch) * 6);
+    order: 2;
+    width: calc(var(--pitch) * var(--columns));
     height: calc(var(--pitch) * var(--rows));
 
     // La cuadrícula y los dibujos comparten centro: la línea no tiene que cruzar la pantalla.
@@ -177,8 +186,8 @@
     // Crecen de dos en dos desde la ficha de salida, cuando las de antes ya se recogieron.
     [data-kind='on'] path {
       stroke-dashoffset: 0;
-      transition: stroke-dashoffset 760ms var(--ease-in-out)
-        calc(var(--pair) * 460ms + var(--order) * 60ms + var(--base));
+      transition: stroke-dashoffset 1150ms var(--ease-in-out)
+        calc(var(--pair) * 420ms + var(--order) * 90ms + var(--base));
 
       @starting-style {
         stroke-dashoffset: 1.002;
@@ -189,7 +198,7 @@
     [data-kind='to-start'] path,
     [data-kind='to-end'] path {
       stroke-dashoffset: -1.002;
-      transition: stroke-dashoffset 460ms var(--ease-in-out) calc(var(--order) * 130ms);
+      transition: stroke-dashoffset 720ms var(--ease-in-out) calc(var(--order) * 90ms);
     }
 
     [data-kind='to-start'] path {
@@ -253,20 +262,13 @@
       content: '';
     }
 
-    // En pequeño, solo se nombra la activa: así no se pisan.
-    &:not([data-told='true']) > span {
-      @include below('lg') {
-        display: none;
-      }
-    }
-
     &[data-lit='false'] {
       &::before {
         opacity: 0;
       }
 
       > span {
-        opacity: 0.45;
+        opacity: 0.55;
       }
 
       .logo {
@@ -295,7 +297,7 @@
 
   // Una ficha nueva espera sin color a que le llegue su línea.
   &__tile[data-fresh='true'] {
-    --wait: calc(var(--pair) * 460ms + var(--order) * 60ms - 60ms + var(--base) + 480ms);
+    --wait: calc(var(--pair) * 420ms + var(--order) * 90ms - 90ms + var(--base) + 780ms);
 
     &::before,
     > span,
@@ -307,6 +309,30 @@
     .glyph {
       animation: connect-touch 620ms var(--ease-out) var(--wait) backwards;
     }
+  }
+}
+
+@include below('lg') {
+  .connect__say,
+  .connect__words > .stories {
+    z-index: 3;
+    order: 3;
+    max-width: calc(var(--pitch) * var(--columns));
+  }
+
+  .connect__words > .connect__say {
+    order: 1;
+  }
+}
+
+@include below('sm') {
+  .visit-moments .phone {
+    border-width: 0.3125rem;
+    border-radius: 1.75rem;
+  }
+
+  .visit-moments .phone__screen {
+    border-radius: 1.4375rem;
   }
 }
 
@@ -347,8 +373,17 @@
     }
   }
 
+  // Al tocar a Scripta se recoge en ella; si se sube o se baja, vuelve a salir.
   &__entry {
     stroke: var(--color-sky);
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transition: transform 480ms var(--ease-out);
+
+    &[data-rest='true'] {
+      transform: scaleY(0);
+      transition: transform 1000ms var(--ease-in-out) 260ms;
+    }
   }
 
   path {
@@ -373,7 +408,9 @@
   }
 
   &[data-name='phone'] {
-    width: min(18rem, calc((100svh - var(--dock) - 15rem) * 0.48));
+    --phone: min(18rem, calc((100svh - var(--bar) - 12.5rem) * 0.48));
+
+    width: var(--phone);
 
     @include from('lg') {
       width: min(20.5rem, calc((100svh - var(--bar) - 5.5rem) * 0.48));
@@ -381,6 +418,16 @@
 
     .phone {
       width: 100%;
+    }
+
+    // En los móviles, los momentos de la visita van a su derecha y se ven a la vez.
+    &:has(.visit-moments) {
+      @include below('lg') {
+        --phone: min(52vw, 18rem, calc((100svh - var(--bar) - 12.5rem) * 0.48));
+        --beside: min(100vw - 2.625rem - var(--phone), 15rem);
+
+        margin-inline-end: calc(var(--beside) + 0.625rem);
+      }
     }
   }
 
@@ -391,7 +438,7 @@
   }
 
   &[data-name='laptop'] {
-    width: min(100%, calc((100svh - var(--dock) - 15rem) * 1.22));
+    width: min(100% + 2rem, calc((100svh - var(--bar) - 14rem) * 1.22));
 
     @include from('lg') {
       width: min(100%, calc((100svh - var(--bar) - 1.5rem) * 1.22));

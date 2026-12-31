@@ -20,6 +20,8 @@ import { below, wayTo } from '@/features/connect/silhouettes';
 
 /** Cada cuánto pasa la línea al color de la disciplina siguiente */
 const TURN = 3600;
+/** Lo cerca que hay que estar del tablero para que se recoja la línea de la portada */
+const RESTS = 0.08;
 const COLORS = ['pt', 'pta', 'ot', 'cota', 'st'];
 
 export interface Pen {
@@ -66,10 +68,9 @@ export function StoryLine({ ref, step, stage, outlines }: StoryLineProps) {
         path.style.visibility = left > 0.999 ? 'hidden' : 'visible';
       };
       const svg = svgRef.current;
-      show(
-        svg?.querySelector<SVGPathElement>('.story-line__entry'),
-        1 - ramp(to, -0.9, AWAKE_AT),
-      );
+      const entry = svg?.querySelector<SVGPathElement>('.story-line__entry');
+      show(entry, 1 - ramp(to, -0.9, AWAKE_AT));
+      if (entry) entry.dataset.rest = String(Math.abs(to) < RESTS);
       svg?.querySelectorAll('g').forEach((group, index) => {
         const since = to - index;
         const [way, under, over] = group.querySelectorAll('path');
@@ -117,7 +118,7 @@ export function StoryLine({ ref, step, stage, outlines }: StoryLineProps) {
     const measure = () => {
       const start = root.querySelector<HTMLElement>('[data-origin]');
       if (!start) return;
-      const words = [...root.querySelectorAll<HTMLElement>('.connect__words')].map(boxOf);
+      const words = [...root.querySelectorAll<HTMLElement>('[data-words]')].map(boxOf);
       const hub = boxOf(start);
       const axis = hub.x + hub.width / 2;
       // Si las palabras están encima, la línea sale de debajo de ellas.

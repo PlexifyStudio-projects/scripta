@@ -22,6 +22,10 @@ PHOTOS = [
     ('weights-therapy', HOME / 'exercise.webp', 1200, 1200, (0.55, 0.55), 1.0),
     ('woman-walker-bedroom', HOME / 'patient-at-home.webp', 1200, 1200, (0.74, 0.55), 1.12),
     ('band-therapy', HOME / 'band.webp', 1200, 900, (0.45, 0.45), 1.0),
+    ('standing-up', MEDIA / 'home-visit.webp', 1600, 1200, (0.68, 0.5), 1.0),
+    ('arm-exercise', HOME / 'arm-exercise.webp', 1200, 1200, (0.55, 0.45), 1.0),
+    ('hallway-walk', HOME / 'hallway-walk.webp', 1200, 1200, (0.55, 0.6), 1.35),
+    ('table-talk', HOME / 'table-talk.webp', 1200, 1200, (0.5, 0.6), 1.0),
     ('clinic-corridor', HOME / 'clinic-corridor.webp', 1600, 900, (0.5, 0.62), 1.0),
 ]
 

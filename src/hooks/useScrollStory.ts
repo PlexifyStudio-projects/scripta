@@ -9,7 +9,8 @@ export const headingTo = (place: number, way: number): number =>
 /**
  * Una historia de `count` escenas en un elemento más alto que la ventana. Cada golpe de
  * rueda lleva a una (utils/smoothScroll). Llama a `draw` con el sitio exacto (1,5 es a medio
- * camino entre la segunda escena y la tercera; de -1 a 0 se está llegando) y devuelve la escena a la que se va, o -1 si
+ * camino entre la segunda escena y la tercera; de -1 a 0 se está llegando y, pasada la última,
+ * se está saliendo) y devuelve la escena a la que se va, o -1 si
  * aún no se ha llegado. Con `led`, lo que hay antes, desde el principio de la página, es una
  * escena más.
  */
@@ -38,7 +39,7 @@ export function useScrollStory(
       seenAt = top;
       const raw = (top - place.start) / place.scene;
       const now = Math.min(last, Math.max(0, raw));
-      latest.current?.(Math.min(last, Math.max(-1, raw)));
+      latest.current?.(Math.min(last + 1, Math.max(-1, raw)));
       const arrived = top > place.start - window.innerHeight * 0.55;
       setStep(arrived ? headingTo(now, way) : -1);
     };

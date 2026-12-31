@@ -137,14 +137,15 @@ function scrollsInside(target: EventTarget | null, down: boolean): boolean {
 
 /**
  * Da peso a la rueda del ratón en toda la página: cada giro empuja un destino y la página
- * lo alcanza con un muelle, sin saltos. Con el dedo, el teclado o la barra manda el
- * navegador, y solo se ayuda a terminar la escena empezada. Devuelve cómo quitarlo.
+ * lo alcanza con un muelle, sin saltos. Con el teclado o la barra manda el navegador, y solo se
+ * ayuda a terminar la escena empezada. Con el dedo no se toca nada: empujar la página al
+ * levantarlo se siente como un tirón. Devuelve cómo quitarlo.
  */
 export function startSmoothScroll(): () => void {
   let now: Follower = { place: window.scrollY, speed: 0 };
   let goal: number | undefined;
   let [request, drawnAt, wheelAt, run, way] = [0, 0, 0, 0, 1];
-  let [seenAt, touching, notched] = [window.scrollY, false, false];
+  let [seenAt, byFinger, notched] = [window.scrollY, false, false];
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const reach = () => window.innerHeight * 0.35;
@@ -173,7 +174,7 @@ export function startSmoothScroll(): () => void {
   };
 
   const settle = () => {
-    if (touching || goal !== undefined) return;
+    if (byFinger || goal !== undefined) return;
     const rest = restOf(window.scrollY, way, [...stories.values()], reach());
     if (rest !== undefined) glideTo(rest);
   };
@@ -183,6 +184,7 @@ export function startSmoothScroll(): () => void {
   };
 
   const onWheel = (event: WheelEvent) => {
+    byFinger = false;
     if (event.defaultPrevented || event.ctrlKey || event.shiftKey) return;
     const down = event.deltaY > 0;
     const fresh = event.timeStamp - wheelAt > SLAP;
@@ -215,20 +217,16 @@ export function startSmoothScroll(): () => void {
     way = Math.sign(moved);
     settleSoon();
   };
-  const onTouch = ({ type }: TouchEvent) => {
-    touching = type === 'touchstart';
+  const onTouch = () => {
+    byFinger = true;
     stop();
-    if (!touching) settleSoon();
   };
 
-  const touches = ['touchstart', 'touchend', 'touchcancel'] as const;
   window.addEventListener('wheel', onWheel, { passive: false });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('keydown', stop);
   window.addEventListener('pointerdown', stop);
-  touches.forEach((name) => {
-    window.addEventListener(name, onTouch, { passive: true });
-  });
+  window.addEventListener('touchstart', onTouch, { passive: true });
   return () => {
     stop();
     clearTimeout(timer);
@@ -236,8 +234,6 @@ export function startSmoothScroll(): () => void {
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('keydown', stop);
     window.removeEventListener('pointerdown', stop);
-    touches.forEach((name) => {
-      window.removeEventListener(name, onTouch);
-    });
+    window.removeEventListener('touchstart', onTouch);
   };
 }

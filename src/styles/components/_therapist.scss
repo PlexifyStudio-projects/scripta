@@ -70,7 +70,9 @@
     align-content: start;
     min-height: 0;
     padding: app-px(14) app-px(16) app-px(24);
-    overflow-y: auto;
+
+    @include inner-scroll;
+
     scrollbar-width: none;
   }
 

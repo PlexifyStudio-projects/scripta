@@ -12,6 +12,7 @@ export const MATTER = {
   pad: 5,
   logo: 6,
   well: 7,
+  holes: 8,
 } as const;
 /** A qué va pegado: la base, la tapa o, desde cero, a una tecla */
 export const BASE = -1;
@@ -20,33 +21,38 @@ export const LID = -2;
 /** Medidas en metros. El frente mira a +X, y la izquierda de quien lo usa es +Z. */
 export const HINGE: Point = [-0.1105, 0.0137, 0];
 const TOP = 0.0128;
-const KEYS = { back: -0.0865, depth: 0.1095, half: 0.136 };
+const KEYS = { back: -0.0865, depth: 0.1095, half: 0.1375 };
 /** La parte de la textura que ocupan las letras; lo que queda a la derecha es el logo */
 export const LETTERS = { width: 1856 / 2048, height: 768 / 1024 };
 
 /** Teclas de tamaño normal, separadas por espacios */
 const single = (labels: string) => labels.split(' ').map((label) => [label, 1] as const);
 
+/** Dos medias teclas, una sobre otra */
+export const UP_DOWN = '▴▾';
+
 /** El ancho de cada tecla, por filas: un teclado de Estados Unidos. */
 export const ROWS: readonly (readonly (readonly [label: string, width: number])[])[] = [
-  ['esc', ...Array.from({ length: 12 }, (_, index) => `F${String(index + 1)}`), ''].map(
-    (label) => [label, 14.5 / 14] as const,
-  ),
+  [
+    ['esc', 1.5],
+    ...Array.from({ length: 12 }, (_, index) => [`F${String(index + 1)}`, 1] as const),
+    ['', 1],
+  ],
   [...single('` 1 2 3 4 5 6 7 8 9 0 - ='), ['delete', 1.5]],
   [['tab', 1.5], ...single('Q W E R T Y U I O P [ ] \\')],
-  [['caps', 1.75], ...single('A S D F G H J K L ; ’'), ['enter', 1.75]],
+  [['caps lock', 1.75], ...single('A S D F G H J K L ; ’'), ['return', 1.75]],
   [['shift', 2.25], ...single('Z X C V B N M , . /'), ['shift', 2.25]],
   [
     ['fn', 1],
-    ['ctrl', 1],
-    ['alt', 1],
-    ['cmd', 1.25],
+    ['control', 1],
+    ['option', 1],
+    ['command', 1.25],
     ['', 5],
-    ['cmd', 1.25],
-    ['alt', 1],
-    ['‹', 1],
-    ['ˇ', 1],
-    ['›', 1],
+    ['command', 1.25],
+    ['option', 1],
+    ['◂', 1],
+    [UP_DOWN, 1],
+    ['▸', 1],
   ],
 ];
 
@@ -63,29 +69,34 @@ const pitchX = KEYS.depth / 6;
 const pitchZ = (2 * KEYS.half) / 14.5;
 export const keys: readonly Key[] = ROWS.flatMap((row, line) => {
   let at = 0;
-  return row.map(([label, width]) => {
+  return row.flatMap(([label, width]) => {
     const z = KEYS.half - (at + width / 2) * pitchZ;
     at += width;
-    return {
-      label,
-      x: KEYS.back + (line + 0.5) * pitchX,
-      z,
-      halfX: pitchX / 2 - 0.0009,
-      halfZ: (width * pitchZ) / 2 - 0.0009,
-    };
+    const [x, halfX] = [KEYS.back + (line + 0.5) * pitchX, pitchX / 2 - 0.0012];
+    const key = { label, x, z, halfX, halfZ: (width * pitchZ) / 2 - 0.0012 };
+    // Las flechas son medias teclas, apoyadas abajo.
+    const low = { ...key, x: x + halfX / 2 + 0.0003, halfX: halfX / 2 - 0.0003 };
+    if (label === UP_DOWN)
+      return [
+        { ...low, label: '▴', x: x - halfX / 2 - 0.0003 },
+        { ...low, label: '▾' },
+      ];
+    return label === '◂' || label === '▸' ? [low] : [key];
   });
 });
-export const ENTER = keys.findIndex(({ label }) => label === 'enter');
-export const KEY_TOP = TOP + 0.0016;
+export const ENTER = keys.findIndex(({ label }) => label === 'return');
+export const KEY_TOP = TOP + 0.0009;
 
 /** La pantalla, en la tapa abierta a 90 grados: sus cuatro esquinas desde arriba a la izquierda */
-const bottom = HINGE[1] + 0.003 + 0.1075 - 0.1875 / 2 - 0.002;
+/** De alto; de ancho, 0.302 */
+const TALL = 0.1965;
+const bottom = HINGE[1] + 0.003 + 0.1075 - TALL / 2 + 0.0034;
 const face = HINGE[0] + 0.00026;
 export const SCREEN: readonly Point[] = [
-  [face, bottom + 0.1875, 0.15],
-  [face, bottom + 0.1875, -0.15],
-  [face, bottom, -0.15],
-  [face, bottom, 0.15],
+  [face, bottom + TALL, 0.151],
+  [face, bottom + TALL, -0.151],
+  [face, bottom, -0.151],
+  [face, bottom, 0.151],
 ];
 
 /** Números por vértice: posición, normal, textura, materia y a qué va pegado */
@@ -225,36 +236,38 @@ export function buildLaptop(): Float32Array {
       [0, TOP + above],
     ] as const;
   plate(
-    [back + depth / 2, 0, depth / 2 + 0.0008, half + 0.0008, 0.0035],
+    [back + depth / 2, 0, depth / 2 + 0.0008, half + 0.0008, 0.0026],
     flat(0.00008),
     MATTER.well,
   );
-  plate([0.0665, 0, 0.0372, 0.0652, 0.0042], flat(0.00006), MATTER.dark);
-  plate([0.0665, 0, 0.0368, 0.0648, 0.0038], flat(0.00014), MATTER.pad);
-  plate([0.1065, 0, 0.003, 0.021, 0.0029], flat(0.00006), MATTER.dark);
+  // El panel táctil, grande y del mismo aluminio: solo lo separa una rendija.
+  plate([0.0668, 0, 0.0402, 0.0722, 0.0046], flat(0.00005), MATTER.dark);
+  plate([0.0668, 0, 0.0398, 0.0718, 0.0042], flat(0.00012), MATTER.pad);
+  // La muesca para levantar la tapa y la bisagra.
+  plate([0.1094, 0, 0.0014, 0.021, 0.0013], flat(0.00006), MATTER.dark);
+  plate([-0.1032, 0, 0.0042, 0.131, 0.002], flat(0.00006), MATTER.dark);
   // Los altavoces, a los lados del teclado.
   for (const side of [-1, 1])
-    for (let line = 0; line < 3; line += 1)
-      plate(
-        [back + depth / 2, side * (0.1412 + line * 0.0032), depth / 2, 0.0006, 0.0006],
-        flat(0.00006),
-        MATTER.dark,
-        { smooth: 2 },
-      );
+    plate(
+      [back + depth / 2, side * 0.1458, depth / 2, 0.0056, 0.0006],
+      flat(0.00004),
+      MATTER.metal,
+      { top: MATTER.holes, smooth: 2 },
+    );
   keys.forEach(({ x, z, halfX, halfZ }, index) => {
     part = index;
     plate(
       [x, z, halfX, halfZ, 0.0019],
       [
         [0, TOP + 0.0001],
-        [0, TOP + 0.0009],
-        [0.0003, TOP + 0.0013],
-        [0.0011, KEY_TOP],
+        [0, TOP + 0.0006],
+        [0.0002, TOP + 0.0008],
+        [0.0005, KEY_TOP],
       ],
       MATTER.dark,
       {
         top: MATTER.key,
-        smooth: 3,
+        smooth: 4,
         uv: ([px, , pz]) => [
           ((half - pz) / (2 * half)) * LETTERS.width,
           ((px - back) / depth) * LETTERS.height,

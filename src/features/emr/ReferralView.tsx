@@ -10,12 +10,19 @@ import {
   reasons,
   therapies,
 } from '@/features/emr/facesheet';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useReferralDemo } from '@/features/emr/useReferralDemo';
 
 export type Reading = 'facesheet' | 'history';
 
 /** Lo que tarda la lectura de muestra. En la aplicación son de 10 a 35 segundos. */
 const READING = 1900;
+/** En los móviles la hoja baja sola siguiendo lo que se rellena. Lo que se queda en cada sitio */
+const PAUSE = 2100;
+const tours: Record<Reading, readonly string[]> = {
+  facesheet: ['patient', 'period', 'medical', 'therapy'],
+  history: ['medical', 'therapy'],
+};
 
 interface ReferralViewProps {
   /** Se hace sola, con un ratón que lo enseña */
@@ -42,7 +49,8 @@ export function ReferralView({ plays = false, onRead, onCreate }: ReferralViewPr
     const apart = target.getBoundingClientRect().top - view.getBoundingClientRect().top;
     view.scrollBy({ top: apart / scale - 12, behavior: 'smooth' });
   }, []);
-  const demo = useReferralDemo(rootRef, plays, {
+  const narrow = useMediaQuery('(width < 48rem)');
+  const demo = useReferralDemo(rootRef, plays, narrow ? PAUSE * 2 : 0, {
     attach,
     read: setReading,
     show,
@@ -64,9 +72,26 @@ export function ReferralView({ plays = false, onRead, onCreate }: ReferralViewPr
 
   // Lo que se acaba de rellenar queda a la vista, sin mover la página.
   useEffect(() => {
-    if (read.length === 0) return;
-    show('.referral__banner');
-  }, [read, show]);
+    const last = read.at(-1);
+    if (!last) return;
+    if (!narrow) {
+      show('.referral__banner');
+      return;
+    }
+    // El dedo mueve la página, no la hoja: al acabar se deja a la vista lo que toca pulsar.
+    const stops = [
+      ...tours[last].map((tone) => `[data-tone='${tone}']`),
+      read.length > 1 ? '.referral__create' : '.referral',
+    ];
+    const timers = stops.map((stop, index) =>
+      setTimeout(() => {
+        show(stop);
+      }, index * PAUSE),
+    );
+    return () => {
+      timers.forEach(clearTimeout);
+    };
+  }, [read, show, narrow]);
 
   const filled = read.includes('facesheet');
   const checked = read.includes('history');

@@ -14,8 +14,11 @@ describe('Paperwork', () => {
     fireEvent.click(screen.getByRole('button', { name: /Rosalind signs/ }));
     expect(screen.getByRole('row', { name: /Lavoe, Pablo/ })).toHaveTextContent('$825');
     fireEvent.click(screen.getByRole('button', { name: /Open the invoice/ }));
-    expect(screen.getByRole('row', { name: /Dec 10/ })).toHaveTextContent('$80');
-    expect(screen.getByText('$1,920.00')).toBeInTheDocument();
+    const invoice = () => screen.getByRole('row', { name: /Harbor Home Health/ });
+    expect(invoice()).toHaveTextContent('$1,920.00');
+    expect(invoice()).toHaveTextContent('Not Sent');
+    fireEvent.click(screen.getByRole('button', { name: /Send it to the agency/ }));
+    expect(invoice()).toHaveTextContent('12/10/2026');
   });
 });
 
@@ -24,7 +27,7 @@ describe('el portátil', () => {
     const shape = buildLaptop();
     expect(shape.length % (STRIDE * 3)).toBe(0);
     expect(shape.every(Number.isFinite)).toBe(true);
-    expect(keys[ENTER]?.label).toBe('enter');
+    expect(keys[ENTER]?.label).toBe('return');
   });
 
   it('la pantalla cae dentro del dibujo y el HTML llega a sus esquinas', () => {

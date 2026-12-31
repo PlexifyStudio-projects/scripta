@@ -74,7 +74,7 @@ void main() {
   vec3 color;
   float alpha = 1.0;
   if (vMatter < 1.5) {
-    color = vec3(0.885, 0.885, 0.895) * mix(studio(back, 0.55), studio(normal, 1.0), 0.45);
+    color = vec3(0.835, 0.815, 0.795) * mix(studio(back, 0.6), studio(normal, 1.0), 0.5);
   } else if (vMatter < 2.5) {
     color = vec3(0.075, 0.083, 0.108) * studio(normal, 1.0) + 0.06 * rim;
   } else if (vMatter < 3.5) {
@@ -84,20 +84,26 @@ void main() {
     float far = distance(vPoint.xz, uWave.xy);
     float ring = exp(-pow((far - uWave.z * 0.30) * 24.0, 2.0)) * uWave.w;
     vec3 tint = discipline(far * 26.0);
-    color = vec3(0.105, 0.115, 0.145) * studio(normal, 1.0) + 0.10 * studio(back, 0.4) * rim;
+    color = vec3(0.058, 0.060, 0.066) * studio(normal, 1.0) + 0.05 * studio(back, 0.4) * rim;
+    // La tecla que manda se enciende un poco más.
     float enter = 1.0 - step(0.5, abs(vKey - uEnter));
-    color = mix(color, vec3(0.05, 0.42, 0.95), enter * 0.92);
-    color += tint * ring * 0.55;
+    color += vec3(0.04, 0.12, 0.26) * enter * uGlow;
+    color += tint * ring * 0.45;
     color = mix(color, mix(lit, tint + 0.35, ring), letter);
   } else if (vMatter < 4.5) {
     color = vec3(0.012, 0.014, 0.02) + 0.05 * studio(back, 0.1) * (0.4 + rim);
   } else if (vMatter < 5.5) {
-    color = vec3(0.80, 0.80, 0.82) * mix(studio(back, 0.3), studio(normal, 1.0), 0.6);
+    color = vec3(0.81, 0.79, 0.77) * mix(studio(back, 0.35), studio(normal, 1.0), 0.6);
+  } else if (vMatter > 7.5) {
+    // La rejilla de los altavoces: agujeros de un milímetro.
+    vec2 hole = fract(vPoint.xz / 0.00128) - 0.5;
+    float open = 1.0 - smoothstep(0.24, 0.40, length(hole));
+    color = vec3(0.835, 0.815, 0.795) * mix(studio(back, 0.6), studio(normal, 1.0), 0.5) * (1.0 - open * 0.72);
   } else if (vMatter > 6.5) {
     // Entre las teclas asoma su luz.
     float far = distance(vPoint.xz, uWave.xy);
     float ring = exp(-pow((far - uWave.z * 0.30) * 24.0, 2.0)) * uWave.w;
-    color = mix(vec3(0.03, 0.055, 0.12) + vec3(0.10, 0.26, 0.52) * uGlow, discipline(far * 26.0), ring);
+    color = mix(vec3(0.022, 0.023, 0.027) + vec3(0.05, 0.06, 0.08) * uGlow, discipline(far * 26.0), ring);
   } else {
     vec4 art = texture2D(uArt, vUv);
     alpha = art.a;

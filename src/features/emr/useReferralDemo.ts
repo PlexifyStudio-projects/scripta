@@ -32,11 +32,14 @@ const zone = (name: Reading) => `[data-doc='${name}'] .referral__file`;
 
 /**
  * El alta se hace sola la primera vez que se ve: un ratón trae los documentos, pulsa y la IA
- * rellena. En cuanto alguien toca, se para y le deja a él.
+ * rellena. En cuanto alguien toca algo, se para y le deja a él. Pasar el dedo para seguir
+ * bajando no cuenta.
  */
 export function useReferralDemo(
   ref: RefObject<HTMLElement | null>,
   plays: boolean,
+  /** Lo que se tarda en recorrer lo que ha rellenado cada documento (ms) */
+  tour: number,
   { attach, read, show, create }: DemoActions,
 ) {
   const [step, setStep] = useState(0);
@@ -68,14 +71,14 @@ export function useReferralDemo(
     const moves: readonly Move[] = [
       ...bring('facesheet', 500),
       {
-        after: 4600,
+        after: 4600 + tour,
         act: () => {
           show('.referral');
         },
       },
       ...bring('history', 700),
       {
-        after: 4200,
+        after: 4200 + tour,
         act: () => {
           show('.referral__therapy');
         },
@@ -112,7 +115,7 @@ export function useReferralDemo(
     return () => {
       clearTimeout(timer);
     };
-  }, [running, step, ref, attach, read, show, create]);
+  }, [running, step, ref, attach, read, show, create, tour]);
 
   // Quien toca, sigue él. El demo no lanza estos eventos.
   useEffect(() => {
@@ -122,7 +125,7 @@ export function useReferralDemo(
       setStopped(true);
       setMouse(undefined);
     };
-    const kinds = ['pointerdown', 'keydown'] as const;
+    const kinds = ['click', 'keydown'] as const;
     for (const kind of kinds) root.addEventListener(kind, stop);
     return () => {
       for (const kind of kinds) root.removeEventListener(kind, stop);
