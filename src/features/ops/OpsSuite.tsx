@@ -48,7 +48,7 @@ export function OpsSuite({
         ),
         board: () => <BoardView handoff={handoff} />,
         restaff: ({ onAsk }) => <RestaffView handoff={handoff} onAsk={onAsk} />,
-        messages: () => <MessagesView handoff={handoff} />,
+        messages: ({ onOpen }) => <MessagesView handoff={handoff} onOpen={onOpen} />,
         reports: () => <ReportsView />,
         map: () => (
           <Suspense>

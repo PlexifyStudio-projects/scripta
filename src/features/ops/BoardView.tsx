@@ -1,15 +1,26 @@
-import { useState } from 'react';
+import { Fragment, lazy, Suspense, useState } from 'react';
 import { Icon } from '@/components/ui/Icon/Icon';
 import type { Handoff } from '@/features/ops/handoff';
-import type { CaseRow, CaseStatus } from '@/features/ops/sheet';
-import { disciplines, newcomer, sheetAt, week } from '@/features/ops/sheet';
+import { HeaderSearch } from '@/features/ops/HeaderSearch';
+import type { CaseRow } from '@/features/ops/sheet';
+import {
+  disciplines,
+  HANDOFF_PATIENT,
+  newcomer,
+  sheetAt,
+  statuses,
+  week,
+  zipOf,
+} from '@/features/ops/sheet';
+import type { Filter } from '@/features/ops/SheetFilters';
+import { SheetFilters } from '@/features/ops/SheetFilters';
+import { SheetRow } from '@/features/ops/SheetRow';
 
-const filters: readonly (readonly [CaseStatus, string])[] = [
-  ['new', 'New'],
-  ['agency', 'Agency'],
-  ['accepted', 'Accepted'],
-  ['assistant', 'Assistant'],
-];
+const AreaMap = lazy(async () => {
+  const module = await import('@/features/ops/AreaMap');
+  return { default: module.AreaMap };
+});
+
 const TODAY = week.length - 1;
 const columns = [
   'Patient',
@@ -20,138 +31,107 @@ const columns = [
   'Said no',
   'On hold',
 ];
-
-/** Cuántos hay de cada estado, en una barrita de colores. */
-function StatusBar({ rows }: { rows: readonly CaseRow[] }) {
-  return (
-    <i className="case-sheet__share" aria-hidden="true">
-      {[...filters.map(([status]) => status), 'done' as const].map((status) => {
-        const count = rows.filter((row) => row.status === status).length;
-        return (
-          count > 0 && <i key={status} data-status={status} style={{ flexGrow: count }} />
-        );
-      })}
-    </i>
-  );
-}
+const tones = { yes: 'confirmed', asking: 'asked', needed: 'needed' } as const;
 
 /** La hoja: una fila por paciente y una columna por disciplina, día a día. */
 export function BoardView({ handoff }: { handoff: Handoff }) {
-  const [filter, setFilter] = useState<CaseStatus | 'urgent' | null>(null);
+  const [filters, setFilters] = useState<readonly Filter[]>([]);
   const [day, setDay] = useState<number | null>(TODAY);
   const [query, setQuery] = useState('');
   const [added, setAdded] = useState(false);
+  const [byStatus, setByStatus] = useState(false);
+  const [cell, setCell] = useState({ patient: HANDOFF_PATIENT, column: 1 });
+  /** Abierto en general, en un paciente o en una de sus casillas */
+  const [map, setMap] = useState<{ row?: CaseRow; column?: number } | null>(null);
 
   const now = [...(added ? [newcomer] : []), ...sheetAt(handoff)];
   const days = week.map((entry, index) =>
     index === TODAY ? { ...entry, rows: now } : entry,
   );
-  const rows =
-    day === null
-      ? days.toReversed().flatMap((entry) => entry.rows)
-      : (days[day]?.rows ?? []);
+  const everyone = days.toReversed().flatMap((entry) => entry.rows);
+  const rows = day === null ? everyone : (days[day]?.rows ?? []);
   const wanted = query.trim().toLowerCase();
-  const shown = rows
-    .filter(
-      (row) => !filter || (filter === 'urgent' ? row.urgent : row.status === filter),
-    )
-    .filter(({ patient, place, agency }) =>
+  const states = filters.filter((filter) => filter !== 'urgent');
+  const shown = rows.filter(
+    ({ status, urgent, patient, place, agency }) =>
+      (states.length === 0 || states.some((state) => state === status)) &&
+      (!filters.includes('urgent') || urgent) &&
       `${patient} ${place} ${agency}`.toLowerCase().includes(wanted),
-    );
-  const toggle = (next: CaseStatus | 'urgent') => {
-    setFilter(filter === next ? null : next);
-  };
+  );
+  const groups = byStatus
+    ? [...statuses, ['done', 'Complete'] as const]
+        .map(
+          ([status, label]) =>
+            [label, shown.filter((row) => row.status === status)] as const,
+        )
+        .filter(([, list]) => list.length > 0)
+    : [['', shown] as const];
+  const picked = shown.find(({ patient }) => patient === cell.patient);
+  const inside = picked?.cells[cell.column];
 
   return (
     <div className="case-sheet">
-      <div className="case-sheet__days" role="group" aria-label="Day">
-        <button
-          type="button"
-          aria-pressed={day === null}
-          onClick={() => {
-            setDay(null);
-          }}
-        >
-          <small>All</small>
-          <b>{days.reduce((sum, entry) => sum + entry.rows.length, 0)}</b>
-          <StatusBar rows={days.flatMap((entry) => entry.rows)} />
-        </button>
-        {days.map((entry, index) => (
-          <button
-            key={entry.day}
-            type="button"
-            aria-pressed={day === index}
-            onClick={() => {
-              setDay(index);
-            }}
-          >
-            <small>{index === TODAY ? 'Today' : entry.day}</small>
-            <b>{entry.rows.length}</b>
-            <StatusBar rows={entry.rows} />
-          </button>
-        ))}
-        <label className="case-sheet__search">
-          <Icon name="search" />
-          <input
-            type="search"
-            aria-label="Search the sheet"
-            placeholder="Search the sheet"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-            }}
-          />
-        </label>
-      </div>
-      <div className="case-sheet__chips">
-        <button
-          type="button"
-          aria-pressed={!filter}
-          onClick={() => {
-            setFilter(null);
-          }}
-        >
-          All
-        </button>
-        {filters.map(([status, label]) => (
-          <button
-            key={status}
-            type="button"
-            data-status={status}
-            aria-pressed={filter === status}
-            onClick={() => {
-              toggle(status);
-            }}
-          >
-            <b>{rows.filter((row) => row.status === status).length}</b> {label}
-          </button>
-        ))}
-        <button
-          type="button"
-          aria-pressed={filter === 'urgent'}
-          onClick={() => {
-            toggle('urgent');
-          }}
-        >
-          <Icon name="bolt" />
-          <b>{rows.filter((row) => row.urgent).length}</b> Urgent
-        </button>
-        <button
-          type="button"
-          className="case-sheet__new"
-          disabled={added}
-          onClick={() => {
-            setAdded(true);
-            setDay(TODAY);
-            setFilter(null);
-            setQuery('');
-          }}
-        >
-          <Icon name={added ? 'check' : 'plus'} />
-          {added ? 'On the sheet' : 'Add patient'}
-        </button>
-      </div>
+      <HeaderSearch label="Search the sheet" value={query} onChange={setQuery} />
+      <SheetFilters
+        days={days}
+        day={day}
+        rows={rows}
+        filters={filters}
+        added={added}
+        onDay={setDay}
+        onFilter={(next) => {
+          setFilters(
+            filters.includes(next)
+              ? filters.filter((filter) => filter !== next)
+              : [...filters, next],
+          );
+        }}
+        onMap={() => {
+          setMap({});
+        }}
+        onAdd={() => {
+          setAdded(true);
+          setDay(TODAY);
+          setFilters([]);
+          setQuery('');
+        }}
+      />
       <div className="case-sheet__paper">
+        <div className="case-sheet__tools">
+          <div role="group" aria-label="Order">
+            {[false, true].map((value) => (
+              <button
+                key={String(value)}
+                type="button"
+                aria-pressed={byStatus === value}
+                onClick={() => {
+                  setByStatus(value);
+                }}
+              >
+                <Icon name={value ? 'list' : 'board'} />
+                {value ? 'By status' : 'Sheet order'}
+              </button>
+            ))}
+          </div>
+          {picked && inside && (
+            <p>
+              <b>{disciplines[cell.column]}</b>
+              <span>
+                <span translate="no">{picked.patient}</span>:{' '}
+                {inside[1] ? `${inside[1]}, ${tones[inside[0]]}` : tones[inside[0]]}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setMap({ row: picked, column: cell.column });
+                }}
+              >
+                <Icon name="map" />
+                Who is close
+              </button>
+            </p>
+          )}
+        </div>
         <div className="case-sheet__scroll">
           <table>
             <thead>
@@ -164,46 +144,29 @@ export function BoardView({ handoff }: { handoff: Handoff }) {
               </tr>
             </thead>
             <tbody>
-              {shown.map((row) => (
-                <tr key={`${row.patient}${row.at}`} data-fresh={row === newcomer}>
-                  <th scope="row" data-status={row.status}>
-                    <span translate="no">{row.patient}</span>
-                    {row.urgent && <Icon name="bolt" />}
-                    <small>{row.at}</small>
-                  </th>
-                  {row.cells.map((cell, index) => (
-                    <td key={disciplines[index]} data-tone={cell?.[0]}>
-                      {cell && (
-                        <span key={cell.join()}>
-                          <i>{cell[0] === 'yes' && <Icon name="check" />}</i>
-                          {cell[1] ?? 'Needed'}
-                          {!!cell[2] && <small>+{cell[2]}</small>}
-                        </span>
-                      )}
-                    </td>
+              {groups.map(([label, list]) => (
+                <Fragment key={label}>
+                  {label && (
+                    <tr className="case-sheet__band">
+                      <th scope="rowgroup" colSpan={columns.length}>
+                        {label} <span>{list.length}</span>
+                      </th>
+                    </tr>
+                  )}
+                  {list.map((row) => (
+                    <SheetRow
+                      key={`${row.patient}${row.at}`}
+                      row={row}
+                      active={row.patient === cell.patient ? cell.column : null}
+                      onCell={(column) => {
+                        setCell({ patient: row.patient, column });
+                      }}
+                      onMap={() => {
+                        setMap({ row });
+                      }}
+                    />
                   ))}
-                  <td>{row.note}</td>
-                  <td>
-                    <span className="case-sheet__place">
-                      <Icon name="map" />
-                      {row.place}
-                    </span>
-                  </td>
-                  <td>
-                    <span
-                      className="case-sheet__agency"
-                      data-agency={row.agency.split(' ')[0]?.toLowerCase()}
-                    >
-                      {row.agency}
-                    </span>
-                  </td>
-                  <td>
-                    {row.no?.map((name) => (
-                      <s key={name}>{name}</s>
-                    ))}
-                  </td>
-                  <td>{row.hold}</td>
-                </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>
@@ -222,6 +185,33 @@ export function BoardView({ handoff }: { handoff: Handoff }) {
           </span>
         </p>
       </div>
+      {map && (
+        <section className="case-sheet__map" aria-label="Who can reach">
+          <Suspense>
+            <AreaMap
+              key={map.row?.patient}
+              patient={
+                map.row && {
+                  name: map.row.patient,
+                  place: map.row.place,
+                  zip: zipOf(map.row.place),
+                  discipline:
+                    map.column === undefined ? undefined : disciplines[map.column],
+                }
+              }
+            />
+          </Suspense>
+          <button
+            type="button"
+            aria-label="Close the map"
+            onClick={() => {
+              setMap(null);
+            }}
+          >
+            <Icon name="close" />
+          </button>
+        </section>
+      )}
     </div>
   );
 }

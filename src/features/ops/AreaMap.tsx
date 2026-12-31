@@ -46,6 +46,22 @@ const around = (zip: Zip, radius: number) =>
     .filter(({ person, miles }) => !person.away && miles <= radius)
     .sort((a, b) => a.miles - b.miles);
 
+/** El radio más corto con gente de sobra */
+const reach = (zip: Zip, code?: Discipline) =>
+  radii.find((miles) => {
+    const near = around(zip, miles);
+    return code
+      ? near.filter(({ person }) => person.discipline === code).length > SHOWN
+      : near.length >= ENOUGH;
+  }) ?? 10;
+
+interface AreaMapProps {
+  /** Si se abre desde un paciente, empieza en su casa */
+  patient?:
+    | { name: string; place: string; zip: string; discipline?: Discipline | undefined }
+    | undefined;
+}
+
 /** La vista que se está enseñando: vuela de un sitio a otro. */
 function useFlight(goal: typeof FAR) {
   const [view, setView] = useState(FAR);
@@ -81,11 +97,14 @@ function useFlight(goal: typeof FAR) {
  * El mapa de Operations: se escribe un código postal y se ve quién vive cerca, por
  * disciplina. Al abrirse, escribe uno solo.
  */
-export function AreaMap() {
-  const [typed, setTyped] = useState('');
-  const [byHand, setByHand] = useState(false);
-  const [radius, setRadius] = useState(3);
-  const [only, setOnly] = useState<Discipline | null>(null);
+export function AreaMap({ patient }: AreaMapProps) {
+  const [typed, setTyped] = useState(patient?.zip ?? '');
+  const [byHand, setByHand] = useState(Boolean(patient));
+  const [radius, setRadius] = useState(() => {
+    const start = patient && zipOf(patient.zip);
+    return start ? reach(start, patient.discipline) : 3;
+  });
+  const [only, setOnly] = useState<Discipline | null>(patient?.discipline ?? null);
   const [whole, setWhole] = useState<Discipline | null>(null);
   const [chosen, setChosen] = useState<readonly number[]>([]);
   const [asked, setAsked] = useState(false);
@@ -111,8 +130,7 @@ export function AreaMap() {
     setAsked(false);
     setWhole(null);
     const next = zipOf(code);
-    if (next)
-      setRadius(radii.find((miles) => around(next, miles).length >= ENOUGH) ?? 10);
+    if (next) setRadius(reach(next));
   };
   const all = useMemo(() => (zip ? around(zip, radius) : []), [zip, radius]);
   const near = only ? all.filter(({ person }) => person.discipline === only) : all;
@@ -257,9 +275,18 @@ export function AreaMap() {
           {zip ? (
             <>
               <header>
-                <h3>
-                  {cityOf(zip)} {zip.zip}
-                </h3>
+                {patient?.zip === zip.zip ? (
+                  <h3>
+                    <span translate="no">{patient.name}</span>
+                    <small>
+                      {patient.place} {zip.zip}
+                    </small>
+                  </h3>
+                ) : (
+                  <h3>
+                    {cityOf(zip)} {zip.zip}
+                  </h3>
+                )}
                 <p>
                   <strong>{near.length}</strong> within {radius} miles
                 </p>

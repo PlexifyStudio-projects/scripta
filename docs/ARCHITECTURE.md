@@ -153,3 +153,13 @@ tratamiento de color, `python tools/grade_photos.py <carpeta con los originales>
   CSS, que Safari no calcula igual.
 - Lo que se cuenta en pareja (ventana y teléfono, voz y nota, ScriptaAI y sus respuestas) cabe a
   la vez en una pantalla.
+
+## Las pantallas de Operations
+
+- `MessagesView` son los chats: `ChatList` (por turno, con quien más espera en grande),
+  `ChatThread` (lo escrito se puede parar durante cinco segundos) y `ChatCase` (el caso, con
+  su mapa). Las conversaciones, inventadas, están en `threads.ts`.
+- `BoardView` es la hoja: `SheetFilters` (día, estado y qué hacer), `SheetRow` y el mapa, que se
+  abre encima en la casa del paciente.
+- `AllWindow` lista `modules.ts`: cada módulo abre su pantalla, lleva a su página del sitio o
+  sale con candado.

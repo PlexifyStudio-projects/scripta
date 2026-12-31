@@ -1,7 +1,10 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render as mount, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OpsSuite } from '@/features/ops/OpsSuite';
 
+const render = (suite: ReactNode) => mount(<MemoryRouter>{suite}</MemoryRouter>);
 const press = (name: string | RegExp) => {
   fireEvent.click(screen.getByRole('button', { name }));
 };
@@ -44,7 +47,7 @@ describe('OpsSuite', () => {
     wait(3200);
     expect(screen.getByText('Kira said yes')).toBeInTheDocument();
     pressAll(0);
-    press(/Therapist changes/);
+    press(/to cover/);
     expect(screen.getAllByText(/said yes/).length).toBeGreaterThan(1);
     press('Chats');
     expect(screen.getByText(/can you see Cora/)).toBeInTheDocument();
@@ -54,26 +57,31 @@ describe('OpsSuite', () => {
     render(<OpsSuite initial="board" />);
     press(/Sat 12/);
     expect(screen.getAllByRole('row')).toHaveLength(4);
-    press('Add patient');
+    press('New patient');
     expect(screen.getByRole('row', { name: /Nava, Luis/ })).toBeInTheDocument();
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'pomona' } });
     expect(screen.getAllByRole('row')).toHaveLength(2);
   });
 
-  it('«All» enseña cada módulo y cuenta para qué sirve', () => {
+  it('«All» abre pantallas, lleva a las páginas y deja lo demás con candado', () => {
     render(<OpsSuite initial="home" />);
     pressAll(0);
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'email' } });
-    press(/Email/);
-    expect(screen.getByText(/reads each referral/)).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'e' } });
+    expect(screen.getByRole('link', { name: /Email/ })).toHaveAttribute(
+      'href',
+      '/operations/messages',
+    );
+    expect(screen.queryByRole('button', { name: /Frequencies/ })).toBeNull();
+    press(/came in today/);
+    expect(screen.getByRole('row', { name: /Montclair/ })).toBeInTheDocument();
   });
 
   it('filtra la hoja por estado', () => {
     render(<OpsSuite initial="board" />);
     press(/\d New$/);
-    expect(screen.queryByText('Montclair, Cora')).not.toBeInTheDocument();
-    pressAll(-1);
-    expect(screen.getByText('Montclair, Cora')).toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: /Montclair/ })).not.toBeInTheDocument();
+    press(/\d New$/);
+    expect(screen.getByRole('row', { name: /Montclair/ })).toBeInTheDocument();
   });
 
   it('si alguien escribe, ScriptaAI se aparta de ese chat', () => {
@@ -84,6 +92,8 @@ describe('OpsSuite', () => {
     press('Send');
     expect(screen.getByText('Thanks!')).toBeInTheDocument();
     expect(screen.getByText(/stays out of this chat/)).toBeInTheDocument();
+    press('Do not send');
+    expect(screen.queryByText('Thanks!')).not.toBeInTheDocument();
   });
 
   it('ScriptaAI entiende lo escrito y no pregunta a nadie sin permiso', () => {

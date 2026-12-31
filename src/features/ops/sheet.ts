@@ -2,6 +2,13 @@ import type { Handoff } from '@/features/ops/handoff';
 
 export type CaseStatus = 'new' | 'agency' | 'accepted' | 'assistant' | 'done';
 export type CellTone = 'yes' | 'asking' | 'needed';
+/** Los estados que piden algo, con su nombre */
+export const statuses = [
+  ['new', 'New'],
+  ['agency', 'Agency'],
+  ['accepted', 'Accepted'],
+  ['assistant', 'Assistant'],
+] as const;
 /** Quién, en qué punto está y a cuántas personas más se preguntó */
 export type Cell = readonly [tone: CellTone, name?: string, more?: number];
 
@@ -26,6 +33,21 @@ export interface SheetDay {
   day: string;
   rows: readonly CaseRow[];
 }
+
+const zips: Record<string, string> = {
+  Pasadena: '91101',
+  'Long Beach': '90802',
+  Burbank: '91502',
+  Norwalk: '90650',
+  Torrance: '90501',
+  Pomona: '91766',
+  Glendale: '91204',
+  Whittier: '90601',
+  'Santa Monica': '90401',
+  Altadena: '91001',
+};
+/** El código postal con el que se busca en el mapa */
+export const zipOf = (place: string) => zips[place] ?? '90012';
 
 export const disciplines = ['PT', 'PTA', 'OT', 'COTA', 'ST'] as const;
 
@@ -147,7 +169,13 @@ const notes = [
   'After 1',
 ];
 const agencies = ['Harbor Home Health', 'Alder Home Care', 'Brightwell at Home'];
-const statuses: readonly CaseStatus[] = ['done', 'accepted', 'done', 'agency', 'done'];
+const pastStatuses: readonly CaseStatus[] = [
+  'done',
+  'accepted',
+  'done',
+  'agency',
+  'done',
+];
 const pick = <Item>(list: readonly Item[], index: number) =>
   list[index % list.length] as Item;
 
@@ -155,7 +183,7 @@ const pick = <Item>(list: readonly Item[], index: number) =>
 const past = (index: number): CaseRow => ({
   patient: `${pick(last, index)}, ${pick(first, index)}`,
   place: pick(cities, index * 5 + 1),
-  status: pick(statuses, index),
+  status: pick(pastStatuses, index),
   cells: [
     yes(pick(['Ada M', 'Greta F', 'Nora G', 'Iris G'], index)),
     index % 3 ? null : yes(pick(['Kira B', 'Felix S'], index)),

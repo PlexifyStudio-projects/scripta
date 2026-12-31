@@ -1,187 +1,160 @@
-import { useState } from 'react';
-import { Icon } from '@/components/ui/Icon/Icon';
+import { useCallback, useEffect, useState } from 'react';
+import { ChatCase } from '@/features/ops/ChatCase';
+import { ChatList } from '@/features/ops/ChatList';
+import { ChatQueue } from '@/features/ops/ChatQueue';
+import { ChatThread } from '@/features/ops/ChatThread';
 import type { Handoff } from '@/features/ops/handoff';
 import { wasAsked } from '@/features/ops/handoff';
-import { Orb } from '@/features/ops/Orb';
+import { HeaderSearch } from '@/features/ops/HeaderSearch';
+import type { OpsView } from '@/features/ops/OpsWindow';
+import { disciplines, newcomer, sheetAt } from '@/features/ops/sheet';
+import type { QueueName } from '@/features/ops/queues';
+import { queues } from '@/features/ops/queues';
+import type { Message } from '@/features/ops/threads';
+import { threadsAt } from '@/features/ops/threads';
 
-type Message = readonly [side: 'in' | 'out', text: string, time: string];
-interface Thread {
-  name: string;
-  initials: string;
-  about: string;
-  /** La lleva ScriptaAI */
-  ai: boolean;
-  messages: readonly Message[];
+const sections: readonly (readonly ['chats' | QueueName, string])[] = [
+  ['chats', 'Chats'],
+  ['calls', 'Calls'],
+  ['out', 'Going out'],
+  ['campaigns', 'Campaigns'],
+];
+/** Lo que se espera antes de mandar lo escrito, por si alguien se arrepiente */
+const HOLD = 5000;
+
+interface MessagesViewProps {
+  handoff: Handoff;
+  onOpen: (view: OpsView) => void;
 }
 
-const threads: readonly Thread[] = [
-  {
-    name: 'Vera T',
-    initials: 'VT',
-    about: 'Marchetti, Elio (Pasadena)',
-    ai: true,
-    messages: [
-      [
-        'out',
-        'Hi Vera, new PT patient in Pasadena, twice a week. Can you take it?',
-        '9:58',
-      ],
-      ['in', 'How far from my 10 am?', '10:01'],
-      ['out', 'One mile. Any time after 11 works for the family.', '10:02'],
-      ['in', 'Yes, I can take it.', '10:04'],
-    ],
-  },
-  {
-    name: 'Rosa K',
-    initials: 'RK',
-    about: 'Lindqvist, Vera (Long Beach)',
-    ai: true,
-    messages: [
-      ['out', 'Hi Rosa, OT evaluation in Long Beach this week?', '9:31'],
-      ['in', 'Thursday at 3 works.', '9:44'],
-      ['out', 'You’re confirmed. The address is on your calendar.', '9:48'],
-    ],
-  },
-  {
-    name: 'Leon P',
-    initials: 'LP',
-    about: 'CPR card expires January 8',
-    ai: true,
-    messages: [
-      ['out', 'Hi Leon, your CPR card expires soon. Could you send the new one?', '9:12'],
-      ['in', 'Done, just sent the photo.', '9:31'],
-    ],
-  },
-  {
-    name: 'Pasadena team',
-    initials: 'PT',
-    about: 'Group chat, 6 people',
-    ai: false,
-    messages: [
-      ['in', 'Anyone near Altadena on Friday?', '8:50'],
-      ['in', 'Me, until 2.', '8:57'],
-      ['out', 'Thanks Nora, I’ll put you down for 11:30.', '9:02'],
-    ],
-  },
-  {
-    name: 'Pablo L',
-    initials: 'PL',
-    about: 'Back from a break',
-    ai: false,
-    messages: [
-      ['out', 'Welcome back, Pablo! Ready for new patients this week?', '8:20'],
-      ['in', 'Yes! Two mornings.', '8:41'],
-    ],
-  },
-];
-
-const question: Message = [
-  'out',
-  'Hi Kira, can you see Cora in Pomona today at 2?',
-  '10:10',
-];
-const answer: readonly Message[] = [
-  ['in', 'Yes, I can take it.', '10:12'],
-  ['out', 'Thank you! It’s on your calendar.', '10:12'],
-];
-
-/** Cada conversación, con el paciente o el asunto del que trata. */
-export function MessagesView({ handoff }: { handoff: Handoff }) {
-  const asked = wasAsked(handoff);
-  const all: readonly Thread[] = asked
-    ? [
-        {
-          name: 'Kira B',
-          initials: 'KB',
-          about: 'Montclair, Cora (Pomona)',
-          ai: true,
-          messages: handoff === 'accepted' ? [question, ...answer] : [question],
-        },
-        ...threads,
-      ]
-    : threads;
-  const [chosen, setChosen] = useState(all[0]?.name);
-  const [draft, setDraft] = useState('');
+/** Los chats: la lista, la conversación y el caso del que se habla. */
+export function MessagesView({ handoff, onOpen }: MessagesViewProps) {
+  const threads = threadsAt(handoff);
+  const [section, setSection] = useState<'chats' | QueueName>('chats');
+  const [query, setQuery] = useState('');
+  const [chosen, setChosen] = useState(wasAsked(handoff) ? 'Kira B' : 'Vera T');
+  // En un teléfono, la lista y la conversación son dos pantallas.
+  const [inside, setInside] = useState(false);
+  const [aside, setAside] = useState(true);
+  const [taken, setTaken] = useState<Record<string, boolean>>({});
+  const [placed, setPlaced] = useState<readonly string[]>([]);
   const [written, setWritten] = useState<Record<string, readonly Message[]>>({});
+  const [held, setHeld] = useState<{ name: string; text: string } | null>(null);
 
-  const thread = all.find(({ name }) => name === chosen) ?? all[0];
+  const release = useCallback(() => {
+    if (!held) return;
+    const message: Message = { side: 'out', text: held.text, time: 'Now' };
+    setWritten((before) => ({
+      ...before,
+      [held.name]: [...(before[held.name] ?? []), message],
+    }));
+    setHeld(null);
+  }, [held]);
+  useEffect(() => {
+    if (!held) return;
+    const timer = setTimeout(release, HOLD);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [held, release]);
+
+  const thread = threads.find(({ name }) => name === chosen) ?? threads[0];
   if (!thread) return null;
-  const mine = written[thread.name] ?? [];
+  const { name, discipline } = thread;
+  const isPlaced = placed.includes(name);
+  const row = [newcomer, ...sheetAt(handoff)].find(
+    ({ patient }) => patient === thread.patient,
+  );
+  const shown =
+    row && isPlaced && discipline
+      ? {
+          ...row,
+          cells: row.cells.map((cell, index) =>
+            disciplines[index] === discipline ? (['yes', name] as const) : cell,
+          ),
+        }
+      : row;
 
   return (
-    <div className="chats">
-      <div className="chats__list">
-        <p>
-          <Orb /> Handled by ScriptaAI <span>{all.filter(({ ai }) => ai).length}</span>
-        </p>
-        <ul>
-          {all.map(({ name, initials, about, ai, messages }) => (
-            <li key={name}>
-              <button
-                type="button"
-                aria-pressed={name === thread.name}
-                onClick={() => {
-                  setChosen(name);
-                  setDraft('');
-                }}
-              >
-                <span className="chats__face" aria-hidden="true">
-                  {initials}
-                  {ai && <Orb />}
-                </span>
-                <strong>{name}</strong>
-                <time>{messages.at(-1)?.[2]}</time>
-                <small>{about}</small>
-              </button>
-            </li>
-          ))}
-        </ul>
+    <div className="chats" data-inside={inside} data-aside={aside}>
+      <HeaderSearch label="Chats and messages" value={query} onChange={setQuery} />
+      <div className="chats__sections" role="group" aria-label="Messages">
+        {sections.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={section === key}
+            onClick={() => {
+              setSection(key);
+            }}
+          >
+            {label}
+            {key === 'out' && <em>{queues.out.length}</em>}
+          </button>
+        ))}
       </div>
-      <div className="chats__thread">
-        <p>
-          <span className="chats__face" aria-hidden="true">
-            {thread.initials}
-          </span>
-          <strong>{thread.name}</strong>
-          <small>{thread.about}</small>
-        </p>
-        <ol key={thread.name}>
-          {[...thread.messages, ...mine].map(([side, text, time], index) => (
-            <li key={index} data-side={side}>
-              <span>{text}</span>
-              <time>{time}</time>
-            </li>
-          ))}
-        </ol>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const text = draft.trim();
-            if (!text) return;
-            setWritten({ ...written, [thread.name]: [...mine, ['out', text, 'Now']] });
-            setDraft('');
-          }}
-        >
-          <input
-            aria-label={`Write to ${thread.name}`}
-            placeholder={`Write to ${thread.name}`}
-            autoComplete="off"
-            maxLength={160}
-            value={draft}
-            onChange={(event) => {
-              setDraft(event.target.value);
+      <p className="chats__line">
+        <i /> Office line
+      </p>
+      {section === 'chats' ? (
+        <div className="chats__body">
+          <ChatList
+            threads={threads}
+            chosen={name}
+            query={query}
+            onChoose={(next) => {
+              setChosen(next);
+              setInside(true);
             }}
           />
-          <button type="submit" aria-label="Send" disabled={!draft.trim()}>
-            <Icon name="send" />
-          </button>
-        </form>
-        <small className="chats__note">
-          {thread.ai && mine.length === 0
-            ? 'ScriptaAI answers here. If you write, it waits.'
-            : 'You’re writing. ScriptaAI stays out of this chat.'}
-        </small>
-      </div>
+          <ChatThread
+            key={name}
+            thread={thread}
+            messages={[...thread.messages, ...(written[name] ?? [])]}
+            held={held?.name === name ? held.text : null}
+            taken={taken[name] ?? false}
+            placed={isPlaced}
+            aside={aside}
+            open={inside}
+            onTake={(next) => {
+              setTaken({ ...taken, [name]: next });
+            }}
+            onPlace={() => {
+              setPlaced([...placed, name]);
+            }}
+            onAside={() => {
+              setAside(!aside);
+            }}
+            onBack={() => {
+              setInside(false);
+            }}
+            onSend={(text) => {
+              release();
+              setHeld({ name, text });
+              if (thread.turn === 'ai') setTaken({ ...taken, [name]: true });
+            }}
+            onRelease={release}
+            onStop={() => {
+              setHeld(null);
+            }}
+          />
+          {aside && (
+            <ChatCase
+              key={`${name} case`}
+              thread={thread}
+              row={shown}
+              onMap={() => {
+                onOpen('map');
+              }}
+              onSheet={() => {
+                onOpen('board');
+              }}
+            />
+          )}
+        </div>
+      ) : (
+        <ChatQueue key={section} name={section} query={query} />
+      )}
     </div>
   );
 }
