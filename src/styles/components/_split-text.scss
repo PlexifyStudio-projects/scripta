@@ -1,0 +1,31 @@
+// Un título partido en palabras: cada una sube desde debajo de su renglón.
+.split {
+  // El recorte deja sitio a las letras que bajan de la línea (g, y, p).
+  &__word {
+    display: inline-block;
+    overflow: clip;
+    overflow-clip-margin: 0.06em;
+    margin-block: -0.1em -0.18em;
+    padding-block: 0.1em 0.18em;
+  }
+
+  &__inner {
+    display: inline-block;
+  }
+}
+
+.motion [data-reveal='words'] {
+  .split__inner {
+    translate: 0 118%;
+    rotate: 5deg;
+    transform-origin: 0 100%;
+    transition:
+      translate 1050ms var(--ease-out) calc(var(--i) * 55ms + var(--reveal-delay, 0ms)),
+      rotate 1050ms var(--ease-out) calc(var(--i) * 55ms + var(--reveal-delay, 0ms));
+  }
+
+  &[data-revealed] .split__inner {
+    translate: none;
+    rotate: none;
+  }
+}

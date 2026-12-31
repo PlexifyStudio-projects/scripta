@@ -1,0 +1,41 @@
+@use '../abstracts' as *;
+
+.visit-status {
+  display: grid;
+  gap: var(--space-md);
+
+  &__steps {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+
+    @include from('md') {
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+    }
+  }
+
+  &__step {
+    padding: var(--space-md);
+    border-radius: var(--radius-window);
+    background-color: var(--color-mist);
+
+    strong {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 1.5rem;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    &:last-child {
+      background-color: var(--color-brand);
+      color: var(--color-on-brand);
+    }
+
+    &--cosign {
+      background-color: var(--color-highlight);
+    }
+  }
+}

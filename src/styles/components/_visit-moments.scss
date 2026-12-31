@@ -1,0 +1,198 @@
+@use '../abstracts' as *;
+
+// La visita alrededor del teléfono (features/connect/VisitMoments): dos momentos a cada lado,
+// unidos a él por un ramal de la línea.
+.visit-moments {
+  position: relative;
+  display: grid;
+}
+
+.moment {
+  --branch: 3.25rem;
+  --side: 1;
+
+  position: absolute;
+  top: calc(16% + mod(var(--i), 2) * 38%);
+  left: calc(100% + var(--branch));
+  display: none;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.625rem 0.75rem;
+  align-items: center;
+  width: clamp(12rem, 50vw - var(--pitch) * 2.5 - 14rem, 15.5rem);
+  padding: 0.875rem 1rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background-color: color-mix(in srgb, var(--color-background) 86%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--front) 18%, var(--color-line)),
+    0 1rem 2rem -1.25rem color-mix(in srgb, var(--front) 40%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    opacity 480ms var(--ease-out) calc(var(--i) * 70ms + 160ms),
+    transform 640ms var(--ease-out) calc(var(--i) * 70ms + 160ms),
+    box-shadow 500ms,
+    background-color 500ms;
+
+  @media (width >= 75rem) {
+    display: grid;
+  }
+
+  // Los dos primeros, a la izquierda.
+  &:nth-of-type(-n + 2) {
+    --side: -1;
+
+    right: calc(100% + var(--branch));
+    left: auto;
+  }
+
+  // El ramal que la une al teléfono.
+  &::before {
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    width: var(--branch);
+    height: 3px;
+    background-color: var(--front);
+    opacity: 0.3;
+    transform-origin: 0 50%;
+    transition:
+      transform 700ms var(--ease-in-out) calc(var(--i) * 70ms + 80ms),
+      opacity 500ms;
+    content: '';
+  }
+
+  &:nth-of-type(-n + 2)::before {
+    right: auto;
+    left: 100%;
+    transform-origin: 100% 50%;
+  }
+
+  &[data-lit='true'] {
+    background-color: var(--color-background);
+    box-shadow:
+      inset 0 0 0 2px var(--front),
+      0 1.5rem 2.5rem -1rem color-mix(in srgb, var(--front) 50%, transparent);
+
+    &::before {
+      opacity: 1;
+    }
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  // Salen del teléfono cuando ya está dibujado.
+  [data-at='before'] & {
+    opacity: 0;
+    transform: translateX(calc(var(--side) * -2.5rem)) scale(0.94);
+    transition-delay: 0s;
+
+    &::before {
+      transform: scaleX(0);
+      transition-delay: 0s;
+    }
+  }
+
+  .glyph {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  &__words {
+    display: grid;
+    gap: 0.125rem;
+    font-size: 0.875rem;
+    line-height: 1.3;
+
+    strong {
+      font-size: 1rem;
+      letter-spacing: -0.015em;
+    }
+
+    span {
+      color: var(--color-text-muted);
+    }
+  }
+
+  &__detail {
+    display: grid;
+    grid-column: 1 / -1;
+    align-items: center;
+    height: 2.25rem;
+    color: color-mix(in srgb, var(--front) 60%, var(--color-text));
+    opacity: 0.45;
+    transition: opacity 500ms;
+
+    [data-lit='true'] > & {
+      opacity: 1;
+    }
+  }
+
+  &__number {
+    font-size: 1.75rem;
+    letter-spacing: -0.04em;
+
+    [data-lit='true'] & {
+      animation: moment-up 620ms var(--ease-out) 400ms backwards;
+    }
+  }
+
+  &__voice {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    height: 100%;
+
+    i {
+      flex: 1;
+      height: calc(var(--v) * 100%);
+      border-radius: 1rem;
+      background-color: var(--front);
+    }
+
+    [data-lit='true'] & i {
+      animation: moment-voice 440ms var(--ease-in-out) calc(var(--n) * -120ms) 8 alternate;
+    }
+  }
+
+  &__sign {
+    width: 6.5rem;
+    height: 2.25rem;
+    overflow: visible;
+
+    path {
+      fill: none;
+      stroke: currentcolor;
+      stroke-dasharray: 1;
+      stroke-linecap: round;
+      stroke-width: 7;
+    }
+
+    [data-lit='true'] & path {
+      animation: moment-ink 1500ms var(--ease-in-out) 500ms backwards;
+    }
+  }
+}
+
+@keyframes moment-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes moment-voice {
+  to {
+    transform: scaleY(0.35);
+  }
+}
+
+@keyframes moment-ink {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

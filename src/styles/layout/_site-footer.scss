@@ -1,0 +1,186 @@
+@use '../abstracts' as *;
+
+// Una invitación a todo lo ancho y, debajo, el mapa del sitio en orden.
+.site-footer {
+  background-color: var(--color-background);
+
+  &__invite {
+    position: relative;
+    display: grid;
+    gap: var(--space-lg);
+    overflow: hidden;
+    padding: clamp(3.5rem, 9vw, 8rem) max(1rem, (100vw - 79rem) / 2);
+    background:
+      radial-gradient(70% 90% at 92% 0%, var(--color-sky), transparent),
+      linear-gradient(150deg, var(--color-brand) 30%, var(--color-text));
+    color: var(--color-on-brand);
+
+    @include from('md') {
+      padding-inline: max(var(--space-lg), (100vw - 79rem) / 2);
+    }
+
+    @include from('lg') {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      align-items: end;
+    }
+
+    // Una luz que se mueve despacio bajo las palabras.
+    &::before {
+      position: absolute;
+      inset: -30% 45% 20% -15%;
+      border-radius: 50%;
+      background-color: color-mix(in srgb, var(--color-sky) 45%, transparent);
+      filter: blur(4rem);
+      animation: drift 20s var(--ease-in-out) infinite alternate;
+      content: '';
+    }
+
+    // La S de la marca, que se traza al llegar.
+    svg {
+      position: absolute;
+      right: -4%;
+      bottom: -62%;
+      height: 215%;
+    }
+
+    path {
+      fill: none;
+      stroke: color-mix(in srgb, var(--color-accent) 24%, transparent);
+      stroke-dasharray: 1;
+      stroke-linecap: round;
+      stroke-width: 3.6;
+
+      @include on-scroll-view {
+        animation: sign linear both;
+        animation-timeline: view();
+        animation-range: entry 20% cover 55%;
+      }
+    }
+
+    h2 {
+      position: relative;
+      max-width: 13ch;
+      font-size: clamp(2.5rem, 6vw, 5.5rem);
+      line-height: 0.98;
+    }
+  }
+
+  &__ask {
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+
+    p {
+      font-size: var(--font-size-lead);
+    }
+  }
+
+  &__inner {
+    @include container;
+
+    display: grid;
+    gap: var(--space-lg) clamp(2rem, 6vw, 6rem);
+    padding-block: clamp(3rem, 6vw, 5rem) 2rem;
+
+    @include from('lg') {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    }
+  }
+
+  &__brand {
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+    justify-items: start;
+
+    > a:first-child {
+      display: inline-flex;
+      gap: 0.75rem;
+      align-items: center;
+      color: var(--color-text);
+      font-size: 1.875rem;
+      font-family: var(--font-title);
+      font-stretch: 108%;
+      font-weight: 640;
+      letter-spacing: -0.045em;
+      text-decoration: none;
+
+      .logo {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 0.875rem;
+      }
+    }
+
+    p {
+      max-width: 19rem;
+      padding-block: 0.75rem;
+      color: var(--color-text-muted);
+    }
+  }
+
+  &__reach {
+    display: inline-flex;
+    gap: 0.75rem;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: none;
+
+    .icon {
+      width: 1.25rem;
+      height: 1.25rem;
+      color: var(--color-brand);
+    }
+
+    &:hover {
+      color: var(--color-brand);
+    }
+  }
+
+  &__nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--space-lg) var(--space-md);
+
+    h2 {
+      margin-bottom: 0.5rem;
+      font-size: 1.0625rem;
+      letter-spacing: -0.015em;
+    }
+
+    ul {
+      padding: 0;
+      list-style: none;
+    }
+
+    // Al pasar, el enlace se subraya de izquierda a derecha.
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      background: linear-gradient(currentcolor, currentcolor) 0 calc(100% - 0.625rem) / 0
+        1px no-repeat;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      transition:
+        color var(--time-fast),
+        background-size var(--time-base) var(--ease-out);
+
+      &:hover {
+        background-size: 100% 1px;
+        color: var(--color-brand);
+      }
+    }
+  }
+
+  &__note {
+    grid-column: 1 / -1;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-line);
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+}

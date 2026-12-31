@@ -1,0 +1,406 @@
+@use '../abstracts' as *;
+
+// La historia de la línea: una escena por pantalla, y la línea que baja por todas ellas.
+// `--pitch` es el lado de una casilla y `--edge`, el margen de la página.
+.connect {
+  --pitch: min(calc((100vw - 2rem) / 6), calc((100svh - var(--dock) - 20.5rem) / 4));
+  --rows: 4;
+
+  position: relative;
+  background-color: var(--color-background);
+  isolation: isolate;
+
+  @include from('lg') {
+    --edge: max(2.5rem, 50% - 42rem);
+    --rows: 6;
+    --pitch: min(
+      calc((100vw - 5rem) / 12),
+      calc((100svh - var(--bar) - 3.5rem) / 6),
+      7.25rem
+    );
+  }
+
+  &__out {
+    position: absolute;
+    top: 0;
+    left: max(var(--space-sm), calc((100% - 84rem) / 2 + var(--space-lg)));
+    width: 1px;
+    height: 1px;
+  }
+
+  // La línea sale de la casa, el último objeto, hacia la sección siguiente.
+  &__out {
+    top: auto;
+    bottom: 1.5rem;
+    left: 50%;
+
+    @include from('lg') {
+      left: calc(50% + var(--pitch) * 2.5);
+    }
+  }
+
+  &__stage {
+    position: relative;
+    isolation: isolate;
+  }
+
+  // Texto a un lado y dibujo al otro. En los móviles, uno sobre otro.
+  &__scene {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 100svh;
+    padding: var(--space-md) var(--space-sm) calc(var(--dock) + 1rem);
+
+    @include from('lg') {
+      height: 100svh;
+      padding: calc(var(--bar) + 1.75rem) var(--edge) 1.75rem;
+    }
+  }
+
+  &__words {
+    // Las palabras y los dibujos, siempre por delante de la línea.
+    z-index: 3;
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    width: 100%;
+
+    h3 {
+      font-size: clamp(1.625rem, 2.7vw, 3.125rem);
+      letter-spacing: -0.04em;
+      line-height: 1.04;
+      text-wrap: balance;
+    }
+
+    p:not([class]) {
+      max-width: 34rem;
+      color: var(--color-text-muted);
+      font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+    }
+
+    @include from('lg') {
+      position: absolute;
+      top: calc(50% + var(--bar) / 2);
+      left: var(--edge);
+      gap: 1.25rem;
+      width: min(24rem, 27%);
+      translate: 0 -50%;
+    }
+
+    &:has(.stories) {
+      @include from('lg') {
+        width: min(29rem, 50% - var(--edge) - var(--pitch) * 0.5 - 1.5rem);
+      }
+    }
+  }
+
+  // El titular: habla de todo, o de la ficha que se señala. Guarda su sitio, así la tarjeta
+  // no se mueve al cambiar de palabras.
+  &__say {
+    display: grid;
+    gap: 0.75rem;
+    align-content: end;
+    width: 100%;
+    animation: connect-say 520ms var(--ease-out);
+
+    @include from('lg') {
+      gap: 1rem;
+      min-height: calc(clamp(1.625rem, 2.7vw, 3.125rem) * 2.08 + 4.75rem);
+    }
+
+    // En un teléfono cuenta más la tarjeta que el párrafo.
+    > p {
+      @include below('lg') {
+        display: none;
+      }
+    }
+
+    &[data-glyph] h3 {
+      color: color-mix(in srgb, var(--front) 45%, var(--color-night));
+    }
+  }
+
+  &__board {
+    position: relative;
+    flex: none;
+    width: calc(var(--pitch) * 6);
+    height: calc(var(--pitch) * var(--rows));
+
+    // La cuadrícula y los dibujos comparten centro: la línea no tiene que cruzar la pantalla.
+    @include from('lg') {
+      left: calc(var(--pitch) * 2.5);
+    }
+  }
+
+  &__board--drawn {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: auto;
+
+    // Lo que cabe a los dos lados de ese centro sin salirse de los márgenes.
+    @include from('lg') {
+      width: calc((50% - var(--pitch) * 2.5) * 2);
+    }
+  }
+
+  &__lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+
+    stop {
+      stop-color: var(--front);
+    }
+
+    pattern rect {
+      fill: color-mix(in srgb, var(--color-background) 34%, transparent);
+      stroke: color-mix(in srgb, var(--color-line) 60%, transparent);
+      stroke-width: 1;
+    }
+
+    path {
+      fill: none;
+      stroke-dasharray: 1 3;
+      stroke-dashoffset: 1.002;
+      stroke-width: 3;
+    }
+
+    // Crecen de dos en dos desde la ficha de salida, cuando las de antes ya se recogieron.
+    [data-kind='on'] path {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 760ms var(--ease-in-out)
+        calc(var(--pair) * 460ms + var(--order) * 60ms + var(--base));
+
+      @starting-style {
+        stroke-dashoffset: 1.002;
+      }
+    }
+
+    // Se recogen en cadena hacia la ficha de la que nacen las siguientes.
+    [data-kind='to-start'] path,
+    [data-kind='to-end'] path {
+      stroke-dashoffset: -1.002;
+      transition: stroke-dashoffset 460ms var(--ease-in-out) calc(var(--order) * 130ms);
+    }
+
+    [data-kind='to-start'] path {
+      stroke-dashoffset: 1.002;
+    }
+  }
+
+  &__tile {
+    position: absolute;
+    top: calc((var(--y) + 0.13) * var(--pitch));
+    left: calc((var(--x) + 0.13) * var(--pitch));
+    display: grid;
+    gap: calc(var(--pitch) * 0.05);
+    align-content: center;
+    justify-items: center;
+    width: calc(var(--pitch) * 0.74);
+    height: calc(var(--pitch) * 0.74);
+    border-radius: calc(var(--pitch) * 0.17);
+    background-color: color-mix(in srgb, var(--color-background) 82%, transparent);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    color: var(--color-text);
+    font-size: clamp(0.625rem, calc(var(--pitch) * 0.125), 0.875rem);
+    font-weight: 680;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    isolation: isolate;
+    transition:
+      scale 700ms var(--ease-spring),
+      box-shadow 500ms;
+
+    .glyph,
+    .logo {
+      width: calc(var(--pitch) * 0.36);
+      height: calc(var(--pitch) * 0.36);
+      transition:
+        scale var(--time-base) var(--ease-spring),
+        opacity 500ms;
+    }
+
+    > span {
+      transition: opacity 400ms;
+    }
+
+    // El brillo de la ficha encendida va en una capa aparte, para poder apagarlo.
+    &::before {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: linear-gradient(
+        160deg,
+        var(--color-background) 45%,
+        color-mix(in srgb, var(--back) 32%, var(--color-background))
+      );
+      box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--front) 18%, transparent),
+        inset 0 1px 0 var(--color-background),
+        0 calc(var(--pitch) * 0.16) calc(var(--pitch) * 0.36) calc(var(--pitch) * -0.08)
+          color-mix(in srgb, var(--front) 48%, transparent);
+      transition: opacity 400ms;
+      content: '';
+    }
+
+    // En pequeño, solo se nombra la activa: así no se pisan.
+    &:not([data-told='true']) > span {
+      @include below('lg') {
+        display: none;
+      }
+    }
+
+    &[data-lit='false'] {
+      &::before {
+        opacity: 0;
+      }
+
+      > span {
+        opacity: 0.45;
+      }
+
+      .logo {
+        opacity: 0.3;
+      }
+    }
+
+    // La activa: a ella llegan las líneas y de ella salen las siguientes.
+    &[data-told='true'] {
+      z-index: 1;
+      box-shadow:
+        0 0 0 2px var(--front),
+        0 0 0 0.5rem color-mix(in srgb, var(--front) 16%, transparent);
+      scale: 1.1;
+    }
+
+    &:hover .glyph,
+    &:hover .logo {
+      scale: 1.18;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  // Una ficha nueva espera sin color a que le llegue su línea.
+  &__tile[data-fresh='true'] {
+    --wait: calc(var(--pair) * 460ms + var(--order) * 60ms - 60ms + var(--base) + 480ms);
+
+    &::before,
+    > span,
+    .glyph path {
+      transition-duration: 620ms;
+      transition-delay: var(--wait);
+    }
+
+    .glyph {
+      animation: connect-touch 620ms var(--ease-out) var(--wait) backwards;
+    }
+  }
+}
+
+// El toque de la línea al llegar.
+@keyframes connect-touch {
+  40% {
+    transform: scale(1.16);
+  }
+}
+
+@keyframes connect-say {
+  from {
+    opacity: 0;
+    transform: translateY(0.625rem);
+  }
+}
+
+// La línea única (features/connect/StoryLine): el mismo trazo dibuja cada silueta.
+.story-line {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  will-change: transform;
+
+  // La silueta va pasando por los colores de las disciplinas.
+  stop {
+    transition: stop-color 1100ms var(--ease-in-out);
+
+    @each $name, $value in $disciplines {
+      &[data-discipline='#{$name}'] {
+        stop-color: #{$value};
+      }
+    }
+  }
+
+  &__entry {
+    stroke: var(--color-sky);
+  }
+
+  path {
+    fill: none;
+    stroke-dasharray: 1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 4;
+  }
+}
+
+// Lo que hay dentro de cada silueta.
+.drawn {
+  position: relative;
+  display: grid;
+  width: 100%;
+
+  &__content {
+    display: grid;
+    min-width: 0;
+    will-change: opacity;
+  }
+
+  &[data-name='phone'] {
+    width: min(18rem, calc((100svh - var(--dock) - 15rem) * 0.48));
+
+    @include from('lg') {
+      width: min(20.5rem, calc((100svh - var(--bar) - 5.5rem) * 0.48));
+    }
+
+    .phone {
+      width: 100%;
+    }
+  }
+
+  &[data-name='window'] {
+    --fit-height: calc(100svh - var(--bar) - 5rem);
+
+    width: min(100%, var(--fit-height) * 1080 / 680);
+  }
+
+  &[data-name='laptop'] {
+    width: min(100%, calc((100svh - var(--dock) - 15rem) * 1.22));
+
+    @include from('lg') {
+      width: min(100%, calc((100svh - var(--bar) - 1.5rem) * 1.22));
+    }
+
+    // Sitio para las notas de la derecha.
+    @media (width >= 80rem) {
+      width: min(100% - 13rem, calc((100svh - var(--bar) - 1.5rem) * 1.22));
+      margin-inline-end: 13rem;
+    }
+  }
+}

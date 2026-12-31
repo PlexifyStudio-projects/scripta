@@ -1,0 +1,45 @@
+@use 'sass:map';
+@use '../abstracts' as *;
+
+// El fondo de la historia: azul claro, con un toque de los colores de las disciplinas.
+.depth {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(50% 55% at 50% 52%, var(--color-background), transparent),
+    linear-gradient(
+      180deg,
+      var(--color-background),
+      var(--color-highlight) 60%,
+      var(--color-background)
+    );
+
+  &::before {
+    position: absolute;
+    inset: -8%;
+    background:
+      radial-gradient(
+        22% 26% at 24% 30%,
+        color-mix(in srgb, #{map.get($discipline-lights, 'pt')} 34%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        18% 22% at 76% 28%,
+        color-mix(in srgb, #{map.get($discipline-lights, 'pta')} 20%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        18% 22% at 74% 74%,
+        color-mix(in srgb, #{map.get($discipline-lights, 'st')} 28%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        15% 18% at 27% 75%,
+        color-mix(in srgb, #{map.get($discipline-lights, 'ot')} 18%, transparent),
+        transparent
+      );
+    content: '';
+  }
+}

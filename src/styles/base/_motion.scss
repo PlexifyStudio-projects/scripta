@@ -1,0 +1,180 @@
+@use '../abstracts' as *;
+
+// Entradas al llegar a la pantalla. `hooks/useReveal` pone `data-revealed` y `utils/motion`
+// la clase `motion` en <html>; sin ella (movimiento reducido, navegador antiguo) nada se
+// esconde y todo queda en su estado final.
+// ---
+//   data-reveal="rise"   sube y aparece
+//   data-reveal="group"  sus hijos entran uno tras otro
+//   data-reveal="words"  las palabras de un título (components/_split-text)
+//   data-reveal="stage"  la pantalla de la portada (layout/_page-intro)
+//   data-reveal="steps"  los pasos numerados (components/_start)
+//   data-reveal="open"   el contenido de una sección: llega de cerca con el scroll
+//   --reveal-delay       espera propia de una pieza
+.motion {
+  [data-reveal='rise'] {
+    opacity: 0;
+    translate: 0 2rem;
+    transition:
+      opacity var(--time-slow) var(--ease-out) var(--reveal-delay, 0ms),
+      translate 1100ms var(--ease-out) var(--reveal-delay, 0ms);
+
+    &[data-revealed] {
+      opacity: 1;
+      translate: none;
+    }
+  }
+
+  [data-reveal='group'] > * {
+    opacity: 0;
+    translate: 0 1.5rem;
+    transition:
+      opacity var(--time-slow) var(--ease-out) calc(var(--order, 0) * 80ms),
+      translate 1000ms var(--ease-out) calc(var(--order, 0) * 80ms);
+
+    @for $i from 2 through 10 {
+      &:nth-child(#{$i}) {
+        --order: #{$i - 1};
+      }
+    }
+  }
+
+  [data-reveal='group'][data-revealed] > * {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+// El contenido de una sección llega con el scroll y, al subir, se vuelve a ir. Cada sección
+// a su manera (`data-enter`), siempre de frente. Solo transform y opacidad: lo hace la tarjeta
+// gráfica, sin repintar la sección.
+[data-reveal='open'] {
+  @include on-scroll-view {
+    transform-origin: 50% 0;
+    animation: arrive var(--ease-out) both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 80%;
+
+    // Una hoja que se desdobla.
+    &[data-enter='patients'] {
+      animation-name: arrive-unfold;
+    }
+
+    // Desde el fondo.
+    &[data-enter='notes'],
+    &[data-enter='teams'] {
+      animation-name: arrive-deep;
+    }
+
+    // Como la tapa de un portátil.
+    &[data-enter='operations'] {
+      transform-origin: 50% 100%;
+      animation-name: arrive-lid;
+    }
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(5rem) scale(1.05);
+  }
+}
+
+@keyframes arrive-unfold {
+  0% {
+    opacity: 0;
+    transform: perspective(1400px) translateY(4rem) rotateX(-38deg);
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes arrive-deep {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.78);
+  }
+}
+
+@keyframes arrive-lid {
+  0% {
+    opacity: 0;
+    transform: perspective(1600px) rotateX(34deg) scale(0.9);
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+// De una página a otra: la que se va sube un poco y la nueva llega desde abajo.
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: page-out 240ms var(--ease-in-out) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-in 640ms var(--ease-out) both;
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    translate: 0 -0.75rem;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+// Luz que se mueve despacio, para los fondos azules.
+@keyframes drift {
+  from {
+    translate: -6% -4%;
+    scale: 1;
+  }
+
+  to {
+    translate: 8% 6%;
+    scale: 1.18;
+  }
+}
+
+// Algo que flota.
+@keyframes float {
+  from {
+    translate: 0 -0.3rem;
+  }
+
+  to {
+    translate: 0 0.45rem;
+  }
+}
+
+// Lo que avanza con la página, de 0 a 1.
+@keyframes progress {
+  to {
+    scale: 1 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

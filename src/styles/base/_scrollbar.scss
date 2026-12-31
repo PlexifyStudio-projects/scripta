@@ -1,0 +1,50 @@
+@use '../abstracts' as *;
+
+// Barra de desplazamiento con los colores de la marca, en la página y dentro de las
+// pantallas. `--rail` es el fondo por el que corre.
+:root {
+  --rail: var(--color-mist);
+}
+
+::-webkit-scrollbar {
+  width: 0.875rem;
+  height: 0.75rem;
+  background-color: var(--rail);
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 3.5rem;
+  border: 0.1875rem solid transparent;
+  border-radius: 1rem;
+  background: linear-gradient(var(--color-sky), var(--color-brand)) padding-box;
+
+  &:hover {
+    border-width: 0.125rem;
+    background: var(--color-brand) padding-box;
+  }
+
+  &:active {
+    background: var(--color-text) padding-box;
+  }
+}
+
+::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+
+// Dentro de una pantalla es más fina y no lleva fondo.
+:where(.staff-panel__list, .role-table) {
+  --rail: transparent;
+
+  &::-webkit-scrollbar {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+}
+
+// Firefox solo admite dos colores.
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--color-brand) var(--rail);
+  }
+}

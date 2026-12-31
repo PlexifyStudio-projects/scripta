@@ -1,0 +1,697 @@
+@use '../abstracts' as *;
+
+// El alta de un paciente, con las secciones de la aplicación (features/emr/ReferralView).
+@mixin line-box($radius: 0.375rem) {
+  border: 1px solid var(--app-line);
+  border-radius: $radius;
+  background-color: var(--color-background);
+}
+
+.referral {
+  position: relative;
+  display: grid;
+  gap: 0.625rem;
+  font-size: 0.8125rem;
+
+  h3 {
+    background: linear-gradient(90deg, var(--app-blue), var(--app-cyan));
+    background-clip: text;
+    color: transparent;
+    font-size: 1.125rem;
+    letter-spacing: 0.02em;
+    text-align: center;
+  }
+
+  &__box {
+    --tone: var(--app-blue);
+
+    padding: 0.625rem 0.75rem;
+
+    @include line-box(0.5rem);
+
+    > p {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--app-line);
+
+      > .icon {
+        width: 1.75rem;
+        height: 1.75rem;
+        padding: 0.3125rem;
+        border-radius: 0.375rem;
+        background-color: var(--tone);
+        color: var(--color-on-brand);
+      }
+
+      strong,
+      small {
+        display: block;
+        line-height: 1.25;
+      }
+
+      small {
+        font-size: 0.6875rem;
+      }
+    }
+
+    &[data-tone='documents'] {
+      --tone: var(--app-ai);
+    }
+
+    &[data-tone='period'] {
+      --tone: var(--app-scheduled);
+    }
+
+    &[data-tone='medical'] {
+      --tone: var(--app-cyan);
+    }
+
+    &[data-tone='therapy'] {
+      --tone: var(--color-alert);
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin: 0;
+    }
+  }
+
+  &__docs {
+    display: grid;
+    gap: 0.625rem;
+
+    @container (min-width: 44rem) {
+      grid-template-columns: 1.3fr 1.3fr 1fr;
+    }
+  }
+
+  &__doc,
+  &__other {
+    position: relative;
+    display: grid;
+    gap: 0.4375rem;
+    align-content: start;
+    padding: 0.625rem;
+    overflow: hidden;
+    border: 1.5px solid color-mix(in srgb, var(--app-blue) 45%, transparent);
+    border-radius: 0.625rem;
+  }
+
+  &__doc {
+    border-top: 0.25rem solid var(--app-blue);
+    background-color: var(--app-tint);
+
+    p {
+      display: flex;
+      gap: 0.375rem;
+      align-items: center;
+      color: var(--app-blue);
+
+      > .icon {
+        width: 1.125rem;
+        height: 1.125rem;
+      }
+    }
+
+    em {
+      display: flex;
+      gap: 0.125rem;
+      align-items: center;
+      margin-inline-start: auto;
+      padding: 0 0.5rem;
+      border-radius: 1rem;
+      background: linear-gradient(90deg, var(--app-blue), var(--app-cyan));
+      color: var(--color-on-brand);
+      font-size: 0.6875rem;
+      font-style: normal;
+      font-weight: 700;
+
+      .icon {
+        width: 0.875rem;
+        height: 0.875rem;
+      }
+    }
+
+    small {
+      font-size: 0.6875rem;
+      line-height: 1.3;
+    }
+
+    button {
+      display: flex;
+      gap: 0.375rem;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.625rem;
+      border: 0;
+      border-radius: 0.5rem;
+      background: linear-gradient(90deg, var(--app-blue), var(--app-cyan));
+      color: var(--color-on-brand);
+      font-weight: 700;
+
+      &:hover:enabled {
+        filter: brightness(1.08);
+      }
+
+      .icon {
+        width: 1.125rem;
+        height: 1.125rem;
+      }
+    }
+
+    // La lectura: una luz que baja por el documento.
+    &::after {
+      position: absolute;
+      inset: -50% 0 auto;
+      height: 50%;
+      border-bottom: 2px solid var(--app-violet);
+      background: linear-gradient(
+        180deg,
+        transparent,
+        color-mix(in srgb, var(--app-violet) 30%, transparent)
+      );
+      pointer-events: none;
+      content: '';
+    }
+
+    &[data-state='reading']::after {
+      animation: referral-read 950ms var(--ease-in-out) 2;
+    }
+
+    &[data-state='done'] button {
+      background: var(--app-scheduled);
+    }
+  }
+
+  &__file {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.125rem;
+    border: 1.5px dashed color-mix(in srgb, var(--app-blue) 45%, transparent);
+    border-radius: 0.5rem;
+    background-color: var(--color-background);
+    font-weight: 600;
+
+    .icon {
+      width: 1.125rem;
+      height: 1.125rem;
+      color: var(--app-blue);
+    }
+  }
+
+  &__other {
+    border-color: var(--app-line);
+
+    p {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      padding: 0.375rem 0.5rem;
+
+      @include line-box(0.5rem);
+
+      strong,
+      small {
+        display: block;
+      }
+
+      .icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        color: var(--app-scheduled);
+      }
+    }
+  }
+
+  &__banner {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background-color: var(--app-ai-tint);
+    color: var(--app-ai);
+    font-weight: 600;
+    animation: emr-in 420ms var(--ease-out);
+
+    .icon {
+      flex: none;
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+
+  &__columns {
+    display: grid;
+    gap: 0.625rem;
+    align-items: start;
+
+    @container (min-width: 44rem) {
+      grid-template-columns: 1fr 1fr;
+
+      // Las terapias, una al lado de otra.
+      > [data-tone='medical'],
+      > [data-tone='therapy'] {
+        grid-column: 1 / -1;
+      }
+
+      > [data-tone='therapy'] dl {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .referral__therapy {
+        grid-column: auto;
+      }
+    }
+  }
+
+  &__field {
+    min-width: 0;
+
+    &[data-wide='true'] {
+      grid-column: 1 / -1;
+    }
+
+    dt {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.1875rem;
+      font-size: 0.6875rem;
+      font-weight: 650;
+    }
+
+    b {
+      color: var(--color-alert);
+    }
+
+    em {
+      margin-inline-start: auto;
+      padding-inline: 0.375rem;
+      border-radius: 0.25rem;
+      background-color: var(--app-ai-tint);
+      color: var(--app-ai);
+      font-size: 0.625rem;
+      font-style: normal;
+      animation: emr-in 420ms var(--ease-out) calc(var(--i) * 70ms) backwards;
+    }
+
+    [data-check='true'] {
+      background-color: var(--color-asking);
+      color: var(--color-asking-text);
+    }
+
+    dd {
+      margin: 0;
+    }
+
+    dd > i,
+    dd > span {
+      display: block;
+      min-height: 1.875rem;
+      padding: 0.3125rem 0.5rem;
+      font-style: normal;
+
+      @include line-box;
+    }
+
+    dd > i {
+      color: var(--app-label);
+      opacity: 0.75;
+    }
+
+    dd > span {
+      border-color: color-mix(in srgb, var(--app-violet) 45%, transparent);
+      font-weight: 600;
+      animation: referral-write 480ms var(--ease-out) calc(var(--i) * 70ms) both;
+    }
+  }
+
+  &__info {
+    grid-column: 1 / -1;
+    padding: 0.375rem 0.625rem;
+    border-left: 0.1875rem solid var(--app-blue);
+    border-radius: 0.25rem;
+    background-color: var(--app-tint);
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  &__options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.375rem;
+
+    li {
+      display: flex;
+      gap: 0.4375rem;
+      align-items: center;
+      padding: 0.375rem 0.5rem;
+      font-size: 0.75rem;
+      line-height: 1.25;
+      transition:
+        background-color var(--time-base),
+        border-color var(--time-base);
+
+      @include line-box;
+
+      &[data-on='true'] {
+        border-color: var(--app-blue);
+        background-color: var(--app-tint);
+        font-weight: 650;
+      }
+    }
+
+    i {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 1rem;
+      height: 1rem;
+      border: 1.5px solid var(--app-label);
+      border-radius: 0.25rem;
+    }
+
+    [data-on='true'] i {
+      border-color: var(--app-blue);
+      background-color: var(--app-blue);
+      color: var(--color-on-brand);
+    }
+  }
+
+  // Cada par de disciplinas, con su color y quien la va a llevar.
+  &__therapy {
+    --pair: var(--app-blue);
+
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: start;
+    padding: 0.75rem;
+    border: 2px solid color-mix(in srgb, var(--pair) 20%, transparent);
+    border-radius: 0.875rem;
+    background-color: color-mix(in srgb, var(--pair) 3%, transparent);
+
+    &[data-pair='ot'] {
+      --pair: var(--app-scheduled);
+    }
+
+    &[data-pair='st'] {
+      --pair: var(--color-alert);
+    }
+
+    > p {
+      display: flex;
+      grid-column: 1 / -1;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 0.375rem;
+      border-bottom: 1px solid color-mix(in srgb, var(--app-blue) 20%, transparent);
+      font-size: 0.75rem;
+
+      strong {
+        font-size: 0.9375rem;
+      }
+    }
+  }
+
+  &__role {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.375rem 0.625rem;
+    border: 2px solid var(--app-line);
+    border-radius: 0.375rem;
+    background-color: var(--color-background);
+    transition:
+      background-color var(--time-base),
+      border-color var(--time-base);
+
+    > i {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 1.125rem;
+      height: 1.125rem;
+      border: 2px solid var(--color-line);
+      border-radius: 0.3125rem;
+      color: var(--color-on-brand);
+    }
+
+    strong,
+    small {
+      display: block;
+      line-height: 1.2;
+    }
+
+    strong {
+      font-size: 0.75rem;
+    }
+
+    small {
+      color: var(--app-label);
+      font-size: 0.625rem;
+    }
+
+    &[data-on='true'] {
+      border-color: var(--app-blue);
+      background-color: var(--app-tint);
+
+      > i {
+        border-color: var(--app-blue);
+        background-color: var(--app-blue);
+      }
+
+      strong {
+        color: var(--app-blue);
+      }
+    }
+  }
+
+  &__role .icon,
+  &__options .icon {
+    width: 0.75rem;
+    height: 0.75rem;
+    stroke-width: 3.5;
+  }
+
+  &__pick {
+    display: block;
+    margin-top: 0.375rem;
+    padding: 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--app-blue) 12%, transparent);
+    border-radius: 0.625rem;
+    background-color: var(--color-background);
+    animation: emr-in 420ms var(--ease-out);
+
+    small {
+      display: block;
+      margin-bottom: 0.1875rem;
+      font-size: 0.6875rem;
+      font-weight: 650;
+    }
+
+    b {
+      display: block;
+      padding: 0.25rem 0.5rem;
+      border: 1px solid var(--app-line);
+      border-radius: 0.375rem;
+      font-weight: 600;
+    }
+  }
+
+  // El ratón que lo enseña, con el documento agarrado.
+  &__mouse {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    pointer-events: none;
+    transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px));
+    transition: transform 820ms var(--ease-in-out);
+    animation: emr-in 320ms var(--ease-out);
+
+    svg {
+      width: 1.875rem;
+      height: 1.875rem;
+      filter: drop-shadow(
+        0 0.25rem 0.375rem color-mix(in srgb, var(--color-night) 40%, transparent)
+      );
+      transition: scale 160ms;
+    }
+
+    &[data-down='true'] svg {
+      scale: 0.8;
+    }
+
+    path {
+      fill: var(--color-night);
+      stroke: var(--color-background);
+      stroke-linejoin: round;
+      stroke-width: 1.5;
+    }
+
+    b {
+      position: absolute;
+      top: 1.375rem;
+      left: 1.25rem;
+      display: flex;
+      gap: 0.375rem;
+      align-items: center;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.625rem;
+      background-color: var(--color-background);
+      box-shadow: 0 0.75rem 1.5rem -0.25rem
+        color-mix(in srgb, var(--color-night) 45%, transparent);
+      rotate: -4deg;
+      white-space: nowrap;
+    }
+
+    .icon {
+      width: 1.125rem;
+      height: 1.125rem;
+      color: var(--app-blue);
+    }
+  }
+
+  &__file[data-here='true'] {
+    animation: emr-in 320ms var(--ease-out);
+  }
+
+  &__end {
+    display: flex;
+    justify-content: center;
+    padding: 0.625rem;
+
+    @include line-box(0.5rem);
+
+    button {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      min-height: 2.75rem;
+      padding-inline: 1.25rem;
+      border: 0;
+      border-radius: 0.5rem;
+      background: linear-gradient(90deg, var(--app-blue), var(--app-cyan));
+      color: var(--color-on-brand);
+      font-weight: 700;
+
+      &:disabled {
+        opacity: 0.55;
+      }
+    }
+
+    .icon {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+}
+
+// La ventana y, al lado, la vida del paciente ordenándose.
+.referral-story {
+  display: grid;
+  gap: 1.75rem;
+  align-items: center;
+
+  @media (width >= 75rem) {
+    grid-template-columns: minmax(0, 1fr) 17.5rem;
+  }
+
+  &__life > p {
+    min-height: 7.5rem;
+    color: var(--color-text-muted);
+    line-height: 1.4;
+
+    strong {
+      display: block;
+      margin-bottom: 0.375rem;
+      color: var(--color-text);
+      font-size: 1.5rem;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+  }
+
+  &__life ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  &__life li {
+    position: relative;
+    padding: 0 0 1.125rem 1.625rem;
+    color: var(--color-text-muted);
+    opacity: 0.4;
+    transition: opacity 600ms calc(var(--i) * 220ms);
+
+    // El hilo que une cada año con el siguiente.
+    &:not(:last-child)::after {
+      position: absolute;
+      top: 1rem;
+      bottom: -0.25rem;
+      left: 0.375rem;
+      width: 2px;
+      background-color: var(--color-line);
+      content: '';
+    }
+
+    &::before {
+      position: absolute;
+      top: 0.25rem;
+      left: 0;
+      z-index: 1;
+      width: 0.875rem;
+      height: 0.875rem;
+      border: 2px solid var(--color-line);
+      border-radius: 50%;
+      background-color: var(--color-background);
+      transition:
+        background-color 400ms calc(var(--i) * 220ms),
+        border-color 400ms calc(var(--i) * 220ms),
+        scale 500ms var(--ease-spring) calc(var(--i) * 220ms);
+      content: '';
+    }
+
+    &[data-on='true'] {
+      color: var(--color-text);
+      opacity: 1;
+
+      &::before {
+        border-color: var(--app-violet);
+        background-color: var(--app-violet);
+        scale: 1.1;
+      }
+    }
+
+    small {
+      display: block;
+      color: inherit;
+      font-weight: 700;
+    }
+  }
+}
+
+@keyframes referral-read {
+  to {
+    translate: 0 320%;
+  }
+}
+
+@keyframes referral-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}

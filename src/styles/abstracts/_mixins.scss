@@ -1,0 +1,66 @@
+@use 'sass:map';
+@use 'tokens' as *;
+
+/// Media query mobile-first. Uso: @include from('md') { ... }
+@mixin from($name) {
+  @if not map.has-key($breakpoints, $name) {
+    @error 'Breakpoint desconocido: #{$name}. Disponibles: #{map.keys($breakpoints)}';
+  }
+
+  @media (width >= #{map.get($breakpoints, $name)}) {
+    @content;
+  }
+}
+
+/// Estilo de foco visible, común a todo lo interactivo.
+@mixin focus-ring {
+  outline: 3px solid var(--color-sky);
+  outline-offset: 3px;
+}
+
+/// Ancho y márgenes comunes del contenido.
+@mixin container {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: var(--space-sm);
+
+  @include from('md') {
+    padding-inline: var(--space-lg);
+  }
+}
+
+/// Efecto ligado al desplazamiento. Donde no existe, el contenido queda en su estado final.
+@mixin on-scroll-view {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      @content;
+    }
+  }
+}
+
+/// Solo por debajo de un punto de corte.
+@mixin below($name) {
+  @media (width < #{map.get($breakpoints, $name)}) {
+    @content;
+  }
+}
+
+/// Cristal: deja ver y satura lo que hay detrás, con un borde que recoge la luz.
+/// `--glass` es el tinte y `--glass-strength`, cuánto cubre.
+@mixin glass {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--glass) var(--glass-strength), transparent),
+    color-mix(in srgb, var(--glass) calc(var(--glass-strength) - 14%), transparent)
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-background) 75%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-background) 32%, transparent),
+    0 1rem 2.5rem color-mix(in srgb, var(--color-night) 18%, transparent);
+  backdrop-filter: blur(1.5rem) saturate(1.9);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--glass);
+  }
+}

@@ -1,0 +1,1 @@
+Fotos y videos del sitio. Los nombres y medidas están en docs/ARCHITECTURE.md.

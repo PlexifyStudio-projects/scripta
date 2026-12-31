@@ -1,0 +1,43 @@
+@use '../abstracts' as *;
+
+.waveform {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+
+  &__bars {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    height: 6rem;
+
+    span {
+      flex: 1;
+      height: calc(var(--height) * 100%);
+      border-radius: 1rem;
+      background-color: var(--color-accent);
+    }
+  }
+
+  blockquote {
+    margin: 0;
+    color: var(--color-on-brand);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+
+  dl {
+    padding: 1rem 1.25rem;
+    border-radius: 1rem;
+    background-color: var(--color-background);
+  }
+
+  dt {
+    color: var(--app-ai);
+    font-weight: 700;
+  }
+
+  dd {
+    font-size: 0.9375rem;
+  }
+}

@@ -1,0 +1,1049 @@
+@use '../abstracts' as *;
+
+// Operations como se usa: cielo, menú de cristal con ScriptaAI en el centro y cada
+// pantalla debajo. Todo depende del ancho de la ventana, no del de la página.
+.orb {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 25%,
+    var(--color-night-raised),
+    var(--color-night) 70%
+  );
+  box-shadow:
+    0 0 0 1.5px var(--color-accent),
+    0 0 0.75rem color-mix(in srgb, var(--color-sky) 60%, transparent);
+
+  svg {
+    width: 78%;
+    height: 78%;
+  }
+
+  path {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-linecap: round;
+    stroke-width: 4;
+  }
+}
+
+.ops {
+  position: relative;
+  container: ops / inline-size;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 38rem;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: linear-gradient(
+    180deg,
+    var(--color-night),
+    var(--color-brand) 22%,
+    var(--color-sky) 48%,
+    var(--color-highlight)
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 30%, transparent),
+    0 2.5rem 5rem -1rem color-mix(in srgb, var(--color-night) 60%, transparent);
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  // La foto de la ciudad a esa hora, con lo justo de noche para leer encima.
+  &__sky {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 19rem;
+
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 900ms var(--ease-in-out);
+
+      &[data-on='true'] {
+        opacity: 1;
+      }
+    }
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--color-night) 62%, transparent),
+          transparent 62%
+        ),
+        linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--color-night) 58%, transparent),
+          color-mix(in srgb, var(--color-night) 18%, transparent) 60%
+        );
+      content: '';
+    }
+  }
+
+  // Donde no hay una hoja que tape el resto, la foto llega hasta abajo.
+  &[data-view='restaff'] > &__sky,
+  &[data-view='messages'] > &__sky {
+    height: 100%;
+  }
+
+  &__bar {
+    display: flex;
+    gap: 0.625rem;
+    align-items: center;
+    padding: 0.75rem 1rem 0.625rem;
+    color: var(--color-on-brand);
+
+    @container (max-width: 40rem) {
+      padding: 0.625rem 0.75rem 0.25rem;
+    }
+  }
+
+  &__brand {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex: 1;
+    font-size: 1.0625rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+
+    .logo {
+      width: 1.875rem;
+      height: 1.875rem;
+    }
+
+    > span {
+      color: inherit;
+
+      @container (40rem < width < 56rem) {
+        display: none;
+      }
+    }
+  }
+
+  &__menu {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 0.1875rem;
+    border-radius: 2rem;
+    background-color: color-mix(in srgb, var(--color-night) 62%, transparent);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--color-background) 28%, transparent);
+
+    button {
+      position: relative;
+      display: flex;
+      gap: 0.375rem;
+      align-items: center;
+      min-height: 2.5rem;
+      padding-inline: 0.875rem;
+      border: 0;
+      border-radius: 2rem;
+      background: none;
+      color: var(--color-on-brand);
+      font-weight: 650;
+
+      &[aria-pressed='true'] {
+        background-color: color-mix(in srgb, var(--color-background) 20%, transparent);
+        box-shadow: inset 0 0 0 1px
+          color-mix(in srgb, var(--color-background) 35%, transparent);
+      }
+    }
+
+    // La esfera manda en el menú y sobresale por arriba y por abajo.
+    [data-name='ai'] {
+      padding-inline: 0.5rem;
+    }
+
+    [data-name='ai'] > span:last-child {
+      @container (min-width: 40.01rem) {
+        display: none;
+      }
+    }
+
+    [data-name='ai'] .orb {
+      width: 3.75rem;
+      height: 3.75rem;
+      margin-block: -0.75rem;
+      transition: scale var(--time-base) var(--ease-spring);
+    }
+
+    [data-name='ai']:hover .orb {
+      scale: 1.08;
+    }
+
+    .icon {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+
+    // En un teléfono, el menú baja al pulgar.
+    @container (max-width: 40rem) {
+      position: absolute;
+      inset: auto 0.5rem 0.625rem;
+      z-index: 3;
+      justify-content: space-between;
+      background-color: var(--color-background);
+      box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--color-night) 28%, transparent);
+
+      button {
+        flex: 1 1 0;
+        flex-direction: column;
+        gap: 0.125rem;
+        justify-content: end;
+        min-width: 0;
+        min-height: 3rem;
+        padding: 0.25rem 0;
+        color: var(--app-label);
+        font-size: 0.625rem;
+      }
+
+      button[aria-pressed='true'] {
+        background: none;
+        box-shadow: none;
+        color: var(--app-blue);
+      }
+
+      [data-name='ai'] {
+        flex: 0 0 3.5rem;
+      }
+
+      [data-name='ai'] .orb {
+        width: 3.25rem;
+        height: 3.25rem;
+        margin-block: -1.5rem 0;
+      }
+    }
+  }
+
+  &__me {
+    display: grid;
+    place-items: center;
+    margin-inline-start: auto;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--color-background) 18%, transparent);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--color-background) 32%, transparent);
+    color: var(--color-on-brand);
+    font-size: 0.75rem;
+    font-weight: 700;
+
+    .icon {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+
+  // ScriptaAI crece desde su esfera hasta cubrirlo todo, y vuelve a ella.
+  &__ai {
+    --orb-y: 2.25rem;
+
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    visibility: hidden;
+    clip-path: circle(0 at 50% var(--orb-y));
+    transition:
+      clip-path 760ms var(--ease-in-out),
+      visibility 0ms 760ms;
+
+    @container (max-width: 40rem) {
+      --orb-y: calc(100% - 2.5rem);
+    }
+
+    &[data-open='true'] {
+      visibility: visible;
+      clip-path: circle(120% at 50% var(--orb-y));
+      transition-delay: 0ms;
+    }
+  }
+
+  &__view {
+    min-height: 0;
+    animation: emr-in 420ms var(--ease-out);
+  }
+
+  // Los informes, sobre su hoja.
+  &[data-view='reports'] &__view {
+    margin-top: 0.25rem;
+    padding: 0.875rem;
+    overflow: hidden auto;
+    border-radius: 1.25rem 1.25rem 0 0;
+    background-color: var(--color-background);
+    scrollbar-width: none;
+
+    @container (max-width: 40rem) {
+      padding-bottom: 5rem;
+    }
+  }
+
+  &__assistant {
+    position: absolute;
+    right: 1rem;
+    bottom: 2.75rem;
+    z-index: 2;
+    width: min(23rem, 100% - 2rem);
+    animation: assistant-in 700ms var(--ease-spring) 700ms both;
+
+    @container (max-width: 40rem) {
+      right: 0.5rem;
+      bottom: 5rem;
+      width: calc(100% - 1rem);
+    }
+  }
+}
+
+@keyframes assistant-in {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+    scale: 0.96;
+  }
+}
+
+.assistant {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.875rem;
+  border-radius: 1.125rem;
+  background: linear-gradient(140deg, var(--color-night-raised), var(--color-night));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent),
+    0 1.5rem 3rem -0.5rem color-mix(in srgb, var(--color-night) 65%, transparent);
+  color: var(--color-on-brand);
+  text-align: start;
+
+  strong {
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+
+  p {
+    color: color-mix(in srgb, var(--color-on-brand) 80%, transparent);
+  }
+
+  // En un teléfono va al grano.
+  p {
+    @container ops (max-width: 40rem) {
+      display: none;
+    }
+  }
+
+  &__orb {
+    position: relative;
+    width: 2.25rem;
+    height: 2.25rem;
+
+    .orb {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  // Los cinco segundos para arrepentirse.
+  &__ring {
+    position: absolute;
+    inset: -0.3125rem;
+    width: calc(100% + 0.625rem);
+    max-width: none;
+    height: calc(100% + 0.625rem);
+    rotate: -90deg;
+
+    circle {
+      fill: none;
+      stroke: var(--color-asking);
+      stroke-dasharray: 1;
+      stroke-width: 2.5;
+      animation: assistant-count 5s linear both;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 0.5rem;
+
+    button {
+      flex: 1;
+      min-height: 2.5rem;
+      padding-inline: 0.75rem;
+      border: 0;
+      border-radius: 0.75rem;
+      background-color: color-mix(in srgb, var(--color-background) 14%, transparent);
+      color: inherit;
+      font-weight: 700;
+
+      &:first-child {
+        background-color: var(--color-background);
+        color: var(--color-night);
+      }
+
+      &:hover {
+        opacity: 0.9;
+      }
+    }
+  }
+}
+
+@keyframes assistant-count {
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+
+.case-sheet {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 0.5rem;
+  height: 100%;
+
+  // Un día por botón: cuántos entraron y en qué estado están.
+  &__days {
+    display: flex;
+    gap: 0.375rem;
+    padding: 0.125rem 1rem 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    button {
+      display: grid;
+      flex: 0 0 4.25rem;
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem;
+      align-items: baseline;
+      padding: 0.4375rem 0.5625rem;
+      border: 0;
+      border-radius: 0.875rem;
+      background-color: color-mix(in srgb, var(--color-night) 55%, transparent);
+      color: var(--color-on-brand);
+      text-align: start;
+
+      &[aria-pressed='true'] {
+        background-color: var(--color-background);
+        color: var(--app-text);
+      }
+    }
+
+    small {
+      color: inherit;
+      font-size: 0.6875rem;
+      white-space: nowrap;
+    }
+  }
+
+  &__search {
+    display: flex;
+    flex: 1 0 11rem;
+    gap: 0.5rem;
+    align-items: center;
+    max-width: 17rem;
+    margin-inline-start: auto;
+    padding-inline: 0.875rem;
+    border-radius: 0.875rem;
+    background-color: color-mix(in srgb, var(--color-night) 55%, transparent);
+    color: var(--color-on-brand);
+
+    &:focus-within {
+      box-shadow: 0 0 0 2px var(--color-accent);
+    }
+
+    input {
+      width: 100%;
+      min-height: 2.5rem;
+      border: 0;
+      outline: 0;
+      background: none;
+      color: inherit;
+
+      &::placeholder {
+        color: color-mix(in srgb, var(--color-on-brand) 80%, transparent);
+      }
+    }
+  }
+
+  &__chips {
+    display: flex;
+    gap: 0.375rem;
+    padding-inline: 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    > * {
+      display: flex;
+      flex: none;
+      gap: 0.375rem;
+      align-items: center;
+      min-height: 2.25rem;
+      padding-inline: 0.75rem;
+      border: 0;
+      border-radius: 2rem;
+      background-color: color-mix(in srgb, var(--color-night) 48%, transparent);
+      color: var(--color-on-brand);
+      font-weight: 600;
+
+      &[data-status]::before {
+        width: 0.25rem;
+        height: 1rem;
+        border-radius: 1rem;
+        background-color: var(--status);
+        content: '';
+      }
+
+      &[aria-pressed='true'] {
+        background-color: var(--color-background);
+        color: var(--app-text);
+      }
+    }
+  }
+
+  // Añadir va al otro lado, aparte de los estados.
+  .case-sheet__new {
+    margin-inline-start: auto;
+    background-color: var(--color-background);
+    color: var(--app-text);
+
+    &:disabled {
+      background-color: var(--color-yes);
+      color: var(--color-yes-text);
+    }
+  }
+
+  [data-status='new'] {
+    --status: var(--color-alert);
+    --status-tint: var(--color-new);
+  }
+
+  [data-status='agency'] {
+    --status: var(--color-sky);
+    --status-tint: var(--color-agency);
+  }
+
+  [data-status='accepted'] {
+    --status: var(--color-accepted-bar);
+    --status-tint: var(--color-accepted);
+  }
+
+  [data-status='assistant'] {
+    --status: var(--app-violet);
+    --status-tint: var(--app-ai-tint);
+  }
+
+  [data-status='done'] {
+    --status: var(--color-line);
+    --status-tint: var(--color-background);
+  }
+
+  &__paper {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 1.25rem 1.25rem 0 0;
+    background-color: var(--color-background);
+  }
+
+  &__scroll {
+    overflow: auto;
+    scrollbar-width: none;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  th,
+  td {
+    height: 2.625rem;
+    padding: 0 0.625rem;
+    border-right: 1px solid var(--app-line);
+    border-bottom: 1px solid var(--app-line);
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--color-mist);
+    font-size: 0.75rem;
+  }
+
+  // El paciente no se pierde al deslizar.
+  th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+
+  thead th:first-child {
+    z-index: 3;
+  }
+
+  tbody th {
+    border-left: 0.3125rem solid var(--status);
+    background-color: var(--status-tint);
+    font-weight: 700;
+    line-height: 1.2;
+
+    small {
+      display: block;
+      color: color-mix(in srgb, var(--app-text) 78%, transparent);
+      font-size: 0.6875rem;
+      font-weight: 500;
+    }
+
+    .icon {
+      width: 0.875rem;
+      height: 0.875rem;
+      display: inline-block;
+      margin-inline-start: 0.25rem;
+      color: var(--color-alert);
+      vertical-align: -0.125rem;
+    }
+  }
+
+  tbody tr:hover td {
+    background-color: color-mix(in srgb, var(--color-mist) 60%, var(--color-background));
+  }
+
+  // El que se acaba de añadir.
+  [data-fresh='true'] > * {
+    animation: case-in 700ms var(--ease-out);
+  }
+
+  s {
+    margin-inline-end: 0.5rem;
+    color: var(--app-label);
+  }
+
+  &__place {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+
+    .icon {
+      width: 0.875rem;
+      height: 0.875rem;
+      color: var(--app-label);
+    }
+  }
+
+  &__agency {
+    --agency: var(--color-sky);
+
+    padding: 0.25rem 0.625rem;
+    border-radius: 1rem;
+    background-color: color-mix(in srgb, var(--agency) 16%, var(--color-background));
+    color: color-mix(in srgb, var(--agency) 50%, var(--color-night));
+    font-size: 0.75rem;
+    font-weight: 650;
+
+    &[data-agency='alder'] {
+      --agency: var(--color-yes-text);
+    }
+
+    &[data-agency='brightwell'] {
+      --agency: var(--app-violet);
+    }
+  }
+
+  &__empty {
+    padding: 2rem 1rem;
+    text-align: center;
+  }
+
+  td[data-tone] {
+    padding: 0;
+
+    > span {
+      display: flex;
+      gap: 0.4375rem;
+      align-items: center;
+      height: 100%;
+      padding-inline: 0.625rem;
+      font-weight: 600;
+      animation: case-in 600ms var(--ease-out);
+    }
+
+    small {
+      padding-inline: 0.375rem;
+      border-radius: 1rem;
+      background-color: color-mix(in srgb, var(--color-asking-text) 16%, transparent);
+      color: inherit;
+      font-size: 0.6875rem;
+    }
+  }
+
+  i {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+  }
+
+  .case-sheet__share {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 1px;
+    width: 100%;
+    height: 0.25rem;
+    overflow: hidden;
+    border-radius: 1rem;
+
+    i[data-status] {
+      width: 0;
+      height: 100%;
+      flex: 1 0 0;
+      border-radius: 0;
+      background-color: var(--status);
+    }
+  }
+
+  [data-tone='yes'] {
+    > span {
+      background-color: color-mix(in srgb, var(--color-yes) 80%, transparent);
+    }
+
+    i,
+    &:is(i) {
+      background-color: var(--color-yes-text);
+      color: var(--color-on-brand);
+    }
+
+    .icon {
+      width: 0.75rem;
+      height: 0.75rem;
+      stroke-width: 3;
+    }
+  }
+
+  [data-tone='asking'] {
+    > span {
+      background-color: color-mix(in srgb, var(--color-asking) 75%, transparent);
+    }
+
+    i,
+    &:is(i) {
+      border: 0.1875rem solid color-mix(in srgb, var(--color-asking-dot) 35%, transparent);
+      background-color: var(--color-asking-dot);
+      background-clip: padding-box;
+    }
+  }
+
+  [data-tone='needed'] {
+    color: var(--color-alert);
+
+    i,
+    &:is(i) {
+      border: 2px solid var(--color-alert);
+    }
+  }
+
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+    background-color: var(--color-mist);
+    color: var(--app-label);
+    font-size: 0.75rem;
+
+    > span:not([class]) {
+      display: flex;
+      gap: 0.375rem;
+      align-items: center;
+    }
+
+    i {
+      width: 0.75rem;
+      height: 0.75rem;
+      margin-inline-start: 0.5rem;
+    }
+
+    @container (max-width: 40rem) {
+      padding-bottom: 5rem;
+    }
+  }
+}
+
+@keyframes case-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.chats {
+  display: grid;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 0.25rem 0.875rem 0.875rem;
+
+  @container (min-width: 40rem) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  @container (max-width: 40rem) {
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem 4.75rem;
+  }
+
+  &__list,
+  &__thread {
+    min-height: 0;
+    padding: 0.75rem;
+    border-radius: 1.25rem;
+    background-color: color-mix(in srgb, var(--color-background) 93%, transparent);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--color-background) 60%, transparent);
+  }
+
+  &__face {
+    position: relative;
+    display: grid;
+    flex: none;
+    grid-row: span 2;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: linear-gradient(150deg, var(--staff-shield), var(--staff-border));
+    color: var(--color-on-brand);
+    font-size: 0.75rem;
+    font-weight: 700;
+
+    .orb {
+      position: absolute;
+      right: -0.25rem;
+      bottom: -0.25rem;
+      width: 1.125rem;
+      height: 1.125rem;
+      box-shadow: 0 0 0 2px var(--color-background);
+    }
+  }
+
+  &__list {
+    overflow: hidden auto;
+    scrollbar-width: none;
+
+    > p {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      padding: 0.25rem 0.5rem 0.5rem;
+      font-weight: 700;
+
+      > span:last-child {
+        color: var(--app-label);
+      }
+    }
+
+    ul {
+      display: grid;
+      gap: 0.125rem;
+    }
+
+    button {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 0 0.75rem;
+      align-items: center;
+      width: 100%;
+      padding: 0.5rem;
+      border: 0;
+      border-radius: 1rem;
+      background: none;
+      color: inherit;
+      text-align: start;
+
+      &:hover {
+        background-color: color-mix(in srgb, var(--color-background) 60%, transparent);
+      }
+
+      &[aria-pressed='true'] {
+        background-color: var(--color-background);
+        box-shadow: 0 0.25rem 1rem -0.25rem
+          color-mix(in srgb, var(--color-text) 22%, transparent);
+      }
+    }
+
+    small {
+      grid-column: 2 / -1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    // En un teléfono, las personas van en fila y la conversación debajo.
+    @container (max-width: 40rem) {
+      padding: 0.5rem;
+      overflow: auto hidden;
+
+      > p,
+      small,
+      time {
+        display: none;
+      }
+
+      ul {
+        display: flex;
+      }
+
+      button {
+        grid-template-columns: auto;
+        justify-items: center;
+        width: 3.875rem;
+        padding: 0.375rem 0.125rem;
+        text-align: center;
+      }
+
+      strong {
+        overflow: hidden;
+        max-width: 100%;
+        font-size: 0.6875rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  time {
+    color: var(--app-label);
+    font-size: 0.6875rem;
+  }
+
+  &__thread {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    gap: 0.5rem;
+
+    > p {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 0.75rem;
+      align-items: center;
+
+      strong {
+        font-size: 1rem;
+      }
+    }
+
+    ol {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 0;
+      padding: 0.5rem 0;
+      overflow: hidden auto;
+      list-style: none;
+      scrollbar-width: none;
+    }
+
+    li {
+      display: grid;
+      gap: 0.125rem;
+      align-self: start;
+      max-width: 84%;
+      animation: emr-in 420ms var(--ease-out);
+
+      &:first-child {
+        margin-top: auto;
+      }
+
+      > span:not([class]) {
+        padding: 0.5625rem 0.875rem;
+        border-radius: 1.125rem 1.125rem 1.125rem 0.25rem;
+        background-color: var(--color-background);
+        box-shadow: 0 0.25rem 0.75rem -0.375rem
+          color-mix(in srgb, var(--color-text) 30%, transparent);
+      }
+    }
+
+    li[data-side='out'] {
+      align-self: end;
+      justify-items: end;
+
+      > span:not([class]) {
+        border-radius: 1.125rem 1.125rem 0.25rem;
+        background: linear-gradient(150deg, var(--color-brand), var(--color-text));
+        color: var(--color-on-brand);
+      }
+    }
+
+    form {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.25rem 0.25rem 0.25rem 1rem;
+      border-radius: 2rem;
+      background-color: var(--color-background);
+
+      &:focus-within {
+        @include focus-ring;
+      }
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: none;
+      color: inherit;
+    }
+
+    form button {
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background-color: var(--app-blue);
+      color: var(--color-on-brand);
+
+      &:disabled {
+        background-color: var(--color-mist);
+        color: var(--app-label);
+      }
+    }
+  }
+
+  &__note {
+    text-align: center;
+  }
+}

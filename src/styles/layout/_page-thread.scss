@@ -1,0 +1,18 @@
+@use '../abstracts' as *;
+
+// La línea que une las secciones, sobre sus fondos (layout/PageThread).
+.page-thread {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+
+  path {
+    fill: none;
+    stroke: var(--front, var(--color-sky));
+    stroke-linecap: round;
+    stroke-width: 3px;
+  }
+}

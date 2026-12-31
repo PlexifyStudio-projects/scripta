@@ -1,0 +1,5 @@
+// Único punto de entrada. El orden importa: de lo general a lo específico.
+@use 'base';
+@use 'layout';
+@use 'components';
+@use 'pages';

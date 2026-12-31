@@ -1,0 +1,57 @@
+@use '../abstracts' as *;
+
+// La oficina: primero el Home, luego ScriptaAI y, al lado, el teléfono que contesta.
+.office {
+  &__stage {
+    display: grid;
+    gap: var(--space-md);
+    justify-items: center;
+
+    @include from('lg') {
+      --fit-height: calc(100svh - var(--bar) - 3.5rem);
+      --phone: min(19rem, calc((100svh - var(--bar) - 4rem) * 0.48), 22vw);
+
+      grid-template-columns: minmax(0, 1fr) var(--phone);
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .replies-phone {
+      display: grid;
+      justify-items: center;
+      width: 100%;
+    }
+
+    .phone {
+      width: min(100%, 18.5rem);
+
+      @include from('lg') {
+        width: 100%;
+      }
+    }
+  }
+
+  &[data-told='true'] &__stage {
+    height: 100svh;
+    padding-top: calc(var(--bar) + 0.5rem);
+
+    > * {
+      transition:
+        transform 1100ms var(--ease-in-out),
+        opacity 800ms var(--ease-in-out);
+    }
+  }
+
+  // Mientras no hay teléfono, la ventana está en el centro.
+  &[data-told='true']:not([data-step='open']) &__stage {
+    > .fit {
+      transform: translateX(calc((var(--phone) + 1.5rem) / 2));
+    }
+
+    > .replies-phone {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(1.75rem) scale(0.95);
+    }
+  }
+}

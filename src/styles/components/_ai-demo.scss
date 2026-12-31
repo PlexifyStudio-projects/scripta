@@ -1,0 +1,641 @@
+@use '../abstracts' as *;
+
+// La prueba de dictado: a la izquierda la voz (un micrófono que late y lo que se va
+// diciendo) y a la derecha la nota, que se escribe sola renglón a renglón.
+.ai-demo {
+  // Dónde está el puntero (hooks/usePointerLight).
+  --pointer-x: 0.25;
+  --pointer-y: 0.3;
+
+  // El morado de la IA en la aplicación, aclarado para leerse sobre la noche.
+  --ai: color-mix(in srgb, var(--app-ai) 45%, var(--color-background));
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  overflow: hidden;
+  border-radius: 2rem;
+  background:
+    radial-gradient(
+      30rem circle at calc(var(--pointer-x) * 100%) calc(var(--pointer-y) * 100%),
+      color-mix(in srgb, var(--color-sky) 36%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 90% at 0% 100%,
+      color-mix(in srgb, var(--app-ai) 62%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      60% 80% at 100% 0%,
+      color-mix(in srgb, var(--color-sky) 55%, transparent),
+      transparent
+    ),
+    var(--color-brand-strong);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-background) 16%, transparent),
+    0 2.5rem 5rem -1.5rem color-mix(in srgb, var(--color-night) 85%, transparent);
+  color: var(--color-on-brand);
+
+  @include from('md') {
+    border-radius: 2.5rem;
+  }
+
+  @include from('lg') {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    min-height: 43rem;
+
+    // En pantallas bajas se reduce entera: el micrófono y la nota se ven a la vez.
+    zoom: clamp(0.7, tan(atan2(100svh - 7rem, 44rem)), 1);
+  }
+
+  // Una retícula de puntos que se apaga hacia los bordes.
+  &::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--color-background) 26%, transparent) 1px,
+      transparent 1.5px
+    );
+    background-size: 1.5rem 1.5rem;
+    mask-image: radial-gradient(75% 75% at 28% 45%, var(--color-night), transparent);
+    content: '';
+  }
+
+  // ---- La voz
+
+  &__voice {
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    gap: 1.25rem;
+    min-width: 0;
+    padding: clamp(1.25rem, 3.4vw, 3rem);
+
+    @include from('lg') {
+      gap: 1.75rem;
+    }
+  }
+
+  &__visits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    button {
+      display: inline-flex;
+      flex: none;
+      gap: 0.5rem;
+      align-items: center;
+      min-height: 2.75rem;
+      padding-inline: 1rem;
+      border: 1.5px solid color-mix(in srgb, var(--color-on-brand) 38%, transparent);
+      border-radius: 2rem;
+      background: color-mix(in srgb, var(--color-night) 18%, transparent);
+      color: inherit;
+      font: inherit;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      transition:
+        background-color var(--time-fast),
+        border-color var(--time-fast),
+        color var(--time-fast),
+        scale var(--time-base) var(--ease-spring);
+
+      &:hover {
+        border-color: var(--color-on-brand);
+      }
+
+      &:active {
+        scale: 0.95;
+      }
+
+      &[aria-pressed='true'] {
+        border-color: var(--color-background);
+        background-color: var(--color-background);
+        color: var(--color-text);
+      }
+    }
+  }
+
+  // El micrófono: una esfera de luz con las barras de voz alrededor.
+  &__orb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    place-self: center;
+    width: clamp(10.5rem, 44vw, 15rem);
+    aspect-ratio: 1;
+  }
+
+  &__mic {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 0.125rem;
+    place-content: center;
+    place-items: center;
+    width: 58%;
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 32% 24%,
+      var(--color-accent),
+      var(--color-sky) 34%,
+      var(--color-brand) 68%,
+      var(--app-ai)
+    );
+    box-shadow:
+      inset 0 2px 0 color-mix(in srgb, var(--color-background) 60%, transparent),
+      inset 0 -1.25rem 2rem color-mix(in srgb, var(--color-night) 38%, transparent),
+      0 1.5rem 3rem -0.5rem color-mix(in srgb, var(--color-sky) 70%, transparent),
+      0 0 4.5rem color-mix(in srgb, var(--color-sky) 48%, transparent);
+    color: var(--color-on-brand);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition:
+      scale var(--time-base) var(--ease-spring),
+      box-shadow var(--time-base) var(--ease-out);
+
+    .icon {
+      width: clamp(1.75rem, 6vw, 2.5rem);
+      height: clamp(1.75rem, 6vw, 2.5rem);
+    }
+
+    &:hover {
+      scale: 1.06;
+    }
+
+    &:active {
+      scale: 0.94;
+    }
+  }
+
+  &[data-live='true'] &__mic {
+    animation: ai-breathe 1500ms var(--ease-in-out) infinite alternate;
+  }
+
+  // Ondas que salen del micrófono mientras habla.
+  &__ring {
+    position: absolute;
+    inset: 21%;
+    border: 1.5px solid color-mix(in srgb, var(--color-accent) 70%, transparent);
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  &[data-live='true'] &__ring {
+    animation: ai-ring 2400ms var(--ease-out) infinite;
+
+    &:nth-child(2) {
+      animation-delay: 800ms;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 1600ms;
+    }
+  }
+
+  // Cada barra apunta hacia fuera desde el borde de la esfera.
+  &__halo {
+    position: absolute;
+    inset: 0;
+
+    span {
+      position: absolute;
+      inset: 0;
+      rotate: calc(var(--bar) * 7.5deg);
+
+      &::before {
+        position: absolute;
+        top: 3%;
+        left: calc(50% - 1.5px);
+        width: 3px;
+        height: 14%;
+        border-radius: 3px;
+        background: linear-gradient(var(--color-background), var(--color-accent));
+        opacity: 0.45;
+        transform: scaleY(0.14);
+        transform-origin: 50% 100%;
+        transition:
+          transform var(--time-base),
+          opacity var(--time-base);
+        content: '';
+      }
+    }
+  }
+
+  &[data-live='true'] &__halo span::before {
+    opacity: 1;
+
+    // Cada barra con su ritmo, para que no se vea una ola repetida.
+    animation: ai-voice calc(480ms + mod(var(--bar) * 137, 410) * 1ms) ease-in-out
+      calc(var(--bar) * -73ms) infinite alternate;
+  }
+
+  // Lo que se va diciendo: se ven los últimos renglones y lo anterior se pierde arriba.
+  &__speech {
+    display: flex;
+    align-items: flex-end;
+    height: 8.5rem;
+    overflow: hidden;
+    font-size: clamp(1.1875rem, 1.9vw, 1.625rem);
+    font-weight: 550;
+    letter-spacing: -0.025em;
+    line-height: 1.34;
+    mask-image: linear-gradient(transparent, var(--color-night) 38%);
+
+    @include from('lg') {
+      height: 10.5rem;
+    }
+
+    // La invitación a empezar se lee entera, sin apagarse por arriba.
+    &:has(.ai-demo__hint) {
+      mask-image: none;
+    }
+  }
+
+  &__phrase {
+    transition: color var(--time-slow);
+
+    &[data-done='true'] {
+      color: color-mix(in srgb, var(--color-on-brand) 58%, transparent);
+    }
+  }
+
+  // Cada palabra aparece al decirse.
+  &__word {
+    display: inline-block;
+    animation: ai-word var(--time-base) var(--ease-out) both;
+  }
+
+  // Al terminar una frase, se ve a qué apartado de la nota fue.
+  &__sent {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+    padding: 0.125rem 0.625rem 0.125rem 0.375rem;
+    border-radius: 2rem;
+    background-color: color-mix(in srgb, var(--ai) 30%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ai) 70%, transparent);
+    color: var(--color-on-brand);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    vertical-align: 0.125em;
+    animation: ai-chip var(--time-base) var(--ease-spring) both;
+
+    .icon {
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+  }
+
+  &__hint {
+    display: block;
+    max-width: 19ch;
+    font-size: clamp(1.625rem, 2.9vw, 2.625rem);
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+  }
+
+  &__meter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    padding: 1rem 0 0;
+    border-top: 1px solid color-mix(in srgb, var(--color-on-brand) 22%, transparent);
+    color: color-mix(in srgb, var(--color-on-brand) 76%, transparent);
+    font-size: 0.875rem;
+    list-style: none;
+
+    strong {
+      margin-inline-end: 0.25rem;
+      color: var(--color-on-brand);
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+  }
+
+  // ---- La nota
+
+  &__note {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: clamp(0.5rem, 1.6vw, 1.25rem);
+    padding: clamp(1.25rem, 2.6vw, 2.25rem);
+    border-radius: 1.5rem;
+    background-color: var(--color-background);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-background) 55%, transparent),
+      0 2rem 4rem -1rem color-mix(in srgb, var(--color-night) 75%, transparent);
+    color: var(--app-text);
+    font-family: var(--font-app);
+
+    // La hoja se inclina un poco hacia donde está el puntero.
+    @include from('lg') {
+      @media (hover: hover) and (pointer: fine) {
+        transform: perspective(80rem) rotateY(calc((var(--pointer-x) - 0.5) * -5deg))
+          rotateX(calc((var(--pointer-y) - 0.5) * 4deg));
+        transition: transform var(--time-slow) var(--ease-out);
+      }
+    }
+
+    dl {
+      flex: 1;
+      margin: 0;
+    }
+
+    dt {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      color: var(--app-label);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      transition: color var(--time-base);
+    }
+
+    dd {
+      margin: 0;
+      font-size: 0.9375rem;
+      line-height: 1.45;
+
+      span {
+        display: block;
+        animation: ai-write 900ms steps(40);
+      }
+
+      // Renglón vacío mientras no se ha dicho nada.
+      &:empty {
+        width: 70%;
+        height: 0.5rem;
+        margin-top: 0.625rem;
+        border-radius: 1rem;
+        background-color: var(--app-line);
+      }
+    }
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 1rem;
+
+    p:first-child {
+      display: grid;
+    }
+
+    strong {
+      font-size: 1.375rem;
+      letter-spacing: -0.03em;
+    }
+
+    span {
+      color: var(--app-label);
+      font-size: 0.875rem;
+    }
+  }
+
+  // En qué está la IA: esperando, escuchando o con el borrador listo.
+  &__status {
+    display: inline-flex;
+    gap: 0.4375rem;
+    align-items: center;
+    padding: 0.3125rem 0.75rem;
+    border-radius: 2rem;
+    background-color: var(--app-tint);
+    color: var(--app-blue-deep);
+    font-size: 0.75rem;
+    font-weight: 700;
+    transition:
+      background-color var(--time-base),
+      color var(--time-base);
+
+    &::before {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background-color: currentcolor;
+      content: '';
+    }
+  }
+
+  &[data-live='true'] &__status {
+    background-color: var(--app-ai-tint);
+    color: var(--app-ai);
+
+    &::before {
+      animation: ai-dot 900ms ease-in-out infinite alternate;
+    }
+  }
+
+  &[data-finished='true'] &__status {
+    background-color: var(--color-yes);
+    color: var(--color-yes-text);
+  }
+
+  // Cada apartado: en espera, oyendo (la frase que suena va para él) o ya escrito.
+  &__row {
+    position: relative;
+    display: grid;
+    gap: 0.125rem;
+    align-content: start;
+    min-height: 3.75rem;
+    margin-inline: -0.75rem;
+    padding: 0.6875rem 0.75rem;
+    border-top: 1px solid var(--app-line);
+    border-radius: 0.75rem;
+    transition: background-color var(--time-slow);
+
+    @include from('lg') {
+      min-height: 4.75rem;
+    }
+
+    // Una línea de luz a la izquierda marca por dónde va la IA.
+    &::before {
+      position: absolute;
+      inset: 0.625rem auto 0.625rem 0;
+      width: 3px;
+      border-radius: 3px;
+      background: linear-gradient(var(--app-ai), var(--app-blue));
+      scale: 1 0;
+      transition: scale var(--time-base) var(--ease-out);
+      content: '';
+    }
+
+    &[data-state='hearing'] {
+      border-color: transparent;
+      background-color: var(--app-ai-tint);
+
+      &::before {
+        scale: 1 1;
+      }
+
+      dt {
+        color: var(--app-ai);
+      }
+
+      dd:empty {
+        background: linear-gradient(
+            90deg,
+            transparent 30%,
+            var(--color-background) 50%,
+            transparent 70%
+          )
+          0 0 / 200% 100% color-mix(in srgb, var(--app-ai) 30%, var(--app-ai-tint));
+        animation: ai-shimmer 1100ms linear infinite;
+      }
+    }
+
+    &[data-state='done'] {
+      animation: ai-land 1400ms var(--ease-out);
+
+      &::before {
+        opacity: 0.4;
+        scale: 1 1;
+      }
+
+      dt {
+        color: var(--app-ai);
+      }
+    }
+  }
+
+  // La marca «AI» de la aplicación junto a lo que escribió.
+  &__tag {
+    padding: 0.0625rem 0.4375rem;
+    border-radius: 1rem;
+    background-color: var(--app-ai-tint);
+    color: var(--app-ai);
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    animation: ai-chip var(--time-base) var(--ease-spring) both;
+  }
+
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4.5rem;
+    padding-top: 0.875rem;
+
+    p {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      font-weight: 650;
+    }
+
+    .icon {
+      color: var(--color-yes-text);
+    }
+  }
+
+  // Cuánto lleva escrito.
+  &__bar {
+    flex: 0 0 100%;
+    height: 0.375rem;
+    overflow: hidden;
+    border-radius: 1rem;
+    background-color: var(--app-line);
+
+    span {
+      display: block;
+      width: calc(var(--done) * 100%);
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--app-blue), var(--app-ai));
+      transition: width var(--time-slow) var(--ease-out);
+    }
+  }
+}
+
+@keyframes ai-voice {
+  0% {
+    transform: scaleY(0.14);
+  }
+
+  40% {
+    transform: scaleY(0.55);
+  }
+
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ai-write {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  100% {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes ai-breathe {
+  to {
+    scale: 1.07;
+  }
+}
+
+@keyframes ai-ring {
+  from {
+    opacity: 0.9;
+    scale: 1;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1.9;
+  }
+}
+
+@keyframes ai-word {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    translate: 0 0.4em;
+  }
+}
+
+@keyframes ai-chip {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes ai-dot {
+  to {
+    opacity: 0.35;
+    scale: 0.7;
+  }
+}
+
+@keyframes ai-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+// El apartado recién escrito se ilumina un momento.
+@keyframes ai-land {
+  from {
+    background-color: color-mix(in srgb, var(--app-ai) 22%, var(--app-ai-tint));
+  }
+}

@@ -1,0 +1,156 @@
+@use '../abstracts' as *;
+
+.live-chart {
+  @include glass;
+
+  --glass-strength: 44%;
+
+  padding: clamp(0.375rem, 1vw, 0.75rem);
+  border-radius: 1.75rem;
+
+  // En pantallas bajas la ficha entera se reduce: se ve de una vez, sin cortarla.
+  @include from('lg') {
+    zoom: clamp(0.7, tan(atan2(100svh - 7rem, 42rem)), 1);
+  }
+
+  .app-frame {
+    padding: clamp(0.75rem, 1.5vw, 1.25rem);
+    border-radius: 1.25rem;
+    box-shadow: none;
+  }
+
+  &__content {
+    min-width: 0;
+    animation: live-chart-in 260ms ease-out;
+
+    // Todas las pestañas ocupan lo mismo: al cambiar, la página no salta.
+    @include from('lg') {
+      display: grid;
+      min-height: 25rem;
+    }
+  }
+
+  &__note {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+
+    > button {
+      min-height: 2.75rem;
+      padding-inline: 1rem;
+      border: 0;
+      border-radius: 0.625rem;
+      background-color: var(--app-tint);
+      color: var(--app-blue-deep);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .note-editor {
+      width: 100%;
+      box-shadow: none;
+      zoom: 1;
+    }
+  }
+}
+
+.chart-list {
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    align-items: center;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--app-line);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    // El nombre a la izquierda; lo demás, en columnas iguales.
+    > :first-child:not(.chart-list__code) {
+      flex: 1 1 14rem;
+    }
+
+    > span:not(:first-child) {
+      flex: 0 1 9rem;
+      color: var(--app-label);
+    }
+  }
+
+  &__code {
+    min-width: 4.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    background-color: var(--app-tint);
+    color: var(--app-blue-deep);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  &__file {
+    display: flex;
+    gap: 0.625rem;
+    align-items: center;
+
+    .icon {
+      color: var(--app-blue);
+    }
+  }
+}
+
+.app-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--app-line);
+  border-radius: 0.625rem;
+  background-color: var(--app-line);
+
+  > * {
+    background-color: var(--color-background);
+  }
+
+  &__weekday {
+    padding: 0.375rem 0.5rem;
+    color: var(--app-label);
+    font-size: 0.75rem;
+  }
+
+  &__day {
+    display: grid;
+    gap: 0.125rem;
+    align-content: start;
+    min-height: 3.25rem;
+    padding: 0.25rem 0.375rem;
+    font-size: 0.75rem;
+  }
+
+  &__visit {
+    overflow: hidden;
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.3125rem;
+    background-color: var(--app-scheduled);
+    color: var(--color-on-brand);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &[data-status='Completed'] {
+      background-color: var(--app-completed);
+    }
+
+    &[data-status='Pending co-sign'] {
+      background-color: var(--app-cosign);
+    }
+  }
+}
+
+@keyframes live-chart-in {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,55 @@
+@use '../abstracts' as *;
+
+// Con tipo, el cristal puede animar cuánto cubre.
+@property --glass-strength {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 72%;
+}
+
+// Publica los tokens como variables CSS.
+:root {
+  @each $name, $value in $colors {
+    --color-#{$name}: #{$value};
+  }
+
+  @each $name, $value in $app {
+    --app-#{$name}: #{$value};
+  }
+
+  @each $name, $value in $staff-map {
+    --staff-#{$name}: #{$value};
+  }
+
+  @each $name, $value in $spaces {
+    --space-#{$name}: #{$value};
+  }
+
+  @each $name, $value in $font-sizes {
+    --font-size-#{$name}: #{$value};
+  }
+
+  @each $name, $value in $eases {
+    --ease-#{$name}: #{$value};
+  }
+
+  @each $name, $value in $times {
+    --time-#{$name}: #{$value};
+  }
+
+  --glass: var(--color-background);
+  --glass-strength: 72%;
+  --radius-window: 0.875rem;
+  --font-title: 'Mona Sans Variable', system-ui, sans-serif;
+  --font-app: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --radius-sheet: 1.5rem;
+
+  // Alto de la barra inferior en móvil y de la superior en pantallas anchas.
+  --dock: 5.75rem;
+  --bar: 0rem;
+
+  @include from('lg') {
+    --dock: 0rem;
+    --bar: 5rem;
+  }
+}

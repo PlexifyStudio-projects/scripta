@@ -1,0 +1,123 @@
+@use '../abstracts' as *;
+
+.section {
+  &--mist {
+    background-color: var(--color-mist);
+  }
+
+  &--night {
+    --pointer-x: 0.85;
+    --pointer-y: 0;
+
+    // La luz azul sigue al puntero (hooks/usePointerLight).
+    background:
+      radial-gradient(
+        34rem circle at calc(var(--pointer-x) * 100%) calc(var(--pointer-y) * 100%),
+        color-mix(in srgb, var(--color-sky) 30%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(60% 70% at 85% 0%, var(--color-brand), transparent),
+      var(--color-night);
+    color: var(--color-on-brand);
+
+    .section__heading p {
+      color: inherit;
+    }
+  }
+
+  &__inner {
+    @include container;
+
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    padding-block: var(--space-xl);
+
+    // Portátiles bajos: menos aire, para que el título y su pantalla quepan juntos.
+    @media (width >= 64rem) and (height < 46rem) {
+      gap: 1.75rem;
+      padding-block: 4.25rem;
+    }
+  }
+
+  &__heading {
+    display: grid;
+    gap: var(--space-sm);
+    align-content: start;
+    max-width: 40rem;
+
+    p {
+      color: var(--color-text-muted);
+      font-size: var(--font-size-lead);
+    }
+  }
+
+  &__content {
+    min-width: 0;
+  }
+
+  &__title,
+  &__intro {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  &__title h2 {
+    max-width: 20ch;
+  }
+
+  // Título a la izquierda y explicación a la derecha, siempre en la misma línea.
+  &--stack &__heading {
+    @include from('lg') {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: end;
+      max-width: none;
+    }
+  }
+
+  &--split &__inner {
+    @include from('lg') {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-xl);
+    }
+  }
+
+  // El título acompaña mientras se lee la lista.
+  &--split &__heading {
+    @include from('lg') {
+      position: sticky;
+      top: 7rem;
+      align-self: start;
+    }
+  }
+}
+
+// Las fichas quedan por encima de la línea que llega a ellas.
+.section__inner {
+  position: relative;
+  z-index: 1;
+
+  // Al pasar de largo, la sección se va al fondo mientras llega la siguiente.
+  @include on-scroll-view {
+    transform-origin: 50% calc(100% - 45svh);
+    animation: section-recede linear both;
+    animation-timeline: view();
+    animation-range: exit 15% exit 100%;
+  }
+
+  > .stop {
+    margin-block: calc(var(--space-lg) * -1) calc(var(--space-sm) * -1);
+  }
+}
+
+@keyframes section-recede {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+
+  to {
+    opacity: 0.25;
+    scale: 0.88;
+  }
+}

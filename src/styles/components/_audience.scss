@@ -1,0 +1,144 @@
+@use '../abstracts' as *;
+
+// Se elige un público y a la derecha se ve su pantalla.
+.audience {
+  // Alto del conjunto: la foto y la pantalla se ven juntas bajo la barra.
+  --stage: clamp(25rem, 100svh - var(--bar) - 3rem, 38rem);
+
+  display: grid;
+  gap: var(--space-lg);
+
+  @include from('lg') {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
+    margin-inline-end: calc((max(0px, (100vw - 84rem) / 2) + var(--space-lg)) * -1);
+  }
+
+  // Arriba la foto de quien lo usa; su pantalla se apoya sobre ella.
+  &__stage {
+    display: grid;
+    align-content: start;
+    min-width: 0;
+
+    // La pantalla a la izquierda y, asomando a la derecha, quien la usa.
+    @include from('lg') {
+      height: var(--stage);
+    }
+
+    > * {
+      @include from('lg') {
+        grid-area: 1 / 1;
+      }
+    }
+  }
+
+  &__photo {
+    position: relative;
+    overflow: hidden;
+    border-radius: 2rem;
+    aspect-ratio: 4 / 3;
+    animation: audience-photo 900ms var(--ease-out);
+
+    @include from('md') {
+      aspect-ratio: 16 / 9;
+    }
+
+    @include from('lg') {
+      height: calc(var(--stage) * 0.92);
+      margin-inline-start: 44%;
+      aspect-ratio: auto;
+      border-radius: 2.5rem 0 0 2.5rem;
+    }
+
+    // Un velo marino abajo: la pantalla que se apoya encima se separa de la foto.
+    &::after {
+      position: absolute;
+      inset: 45% 0 0;
+      background: linear-gradient(
+        transparent,
+        color-mix(in srgb, var(--color-night) 55%, transparent)
+      );
+      content: '';
+    }
+  }
+
+  .media-slot {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    min-height: 0;
+    border-radius: 0;
+
+    img {
+      object-position: var(--focus, 50% 30%);
+      animation: audience-zoom 1600ms var(--ease-out);
+    }
+  }
+
+  &__screen {
+    position: relative;
+    min-width: 0;
+    margin: -22% 0.75rem 0;
+    animation: audience-in 800ms var(--ease-out) 120ms both;
+
+    @include from('md') {
+      margin: -30% 6% 0;
+    }
+
+    @include from('lg') {
+      --fit-height: calc(var(--stage) * 0.84);
+
+      align-self: end;
+      width: 77%;
+      margin: 0;
+    }
+  }
+
+  &__phones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    justify-content: center;
+
+    .phone {
+      display: grid;
+
+      @include from('lg') {
+        width: min(18.5rem, var(--fit-height) * 390 / 812);
+      }
+    }
+
+    .phone:last-child {
+      @include from('lg') {
+        margin-top: 1.5rem;
+      }
+
+      @include below('md') {
+        display: none;
+      }
+    }
+  }
+}
+
+@keyframes audience-in {
+  from {
+    opacity: 0;
+    translate: 0 3rem;
+  }
+}
+
+@keyframes audience-photo {
+  from {
+    clip-path: inset(0 0 0 100% round 2.5rem);
+  }
+
+  to {
+    clip-path: inset(0 round 2.5rem);
+  }
+}
+
+@keyframes audience-zoom {
+  from {
+    scale: 1.14;
+  }
+}

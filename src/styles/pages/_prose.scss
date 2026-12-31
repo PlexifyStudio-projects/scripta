@@ -1,0 +1,14 @@
+.prose {
+  display: grid;
+  gap: var(--space-xs);
+  max-width: 60ch;
+  font-size: var(--font-size-lead);
+
+  h3 {
+    font-size: 1.75rem;
+  }
+
+  p + h3 {
+    margin-top: var(--space-md);
+  }
+}

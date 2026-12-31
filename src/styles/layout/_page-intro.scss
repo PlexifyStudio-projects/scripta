@@ -1,0 +1,246 @@
+@use '../abstracts' as *;
+
+// Palabras a la izquierda y el software a la derecha, sobre un escenario azul
+// que ocupa la esquina y lleva la S de la marca trazada en grande.
+.page-intro {
+  --bleed: max(0px, (100vw - 84rem) / 2);
+
+  // Dónde está el puntero (hooks/usePointerLight); sin ratón, la luz se queda arriba.
+  --pointer-x: 0.78;
+  --pointer-y: 0.2;
+
+  position: relative;
+  overflow: clip;
+  background-color: var(--page);
+
+  --page: var(--color-background);
+
+  &--night {
+    --page: var(--color-night);
+
+    color: var(--color-on-brand);
+  }
+
+  @include from('lg') {
+    margin-top: calc(var(--bar) * -1);
+  }
+
+  &__stage {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        38rem circle at calc(var(--pointer-x) * 100%) calc(var(--pointer-y) * 100%),
+        color-mix(in srgb, var(--color-accent) 42%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(70% 60% at 90% 8%, var(--color-sky), transparent),
+      linear-gradient(160deg, var(--color-brand) 30%, var(--color-text));
+
+    @include from('lg') {
+      inset: 0 0 3.5rem 47%;
+      border-end-start-radius: 4rem;
+    }
+
+    // Dos luces que se mueven despacio: el azul nunca está quieto del todo.
+    &::before,
+    &::after {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(3rem);
+      animation: drift 18s var(--ease-in-out) infinite alternate;
+      content: '';
+    }
+
+    &::before {
+      inset: -18% 38% 46% -12%;
+      background-color: color-mix(in srgb, var(--color-sky) 55%, transparent);
+    }
+
+    &::after {
+      inset: 48% -10% -22% 42%;
+      background-color: color-mix(in srgb, var(--color-brand-strong) 70%, transparent);
+      animation-duration: 24s;
+      animation-direction: alternate-reverse;
+    }
+
+    svg {
+      position: absolute;
+      right: -8%;
+      bottom: -34%;
+      height: 150%;
+    }
+
+    // La S se escribe al llegar.
+    path {
+      fill: none;
+      stroke: color-mix(in srgb, var(--color-accent) 24%, transparent);
+      stroke-dasharray: 1;
+      stroke-linecap: round;
+      stroke-width: 3.6;
+      animation: sign 2600ms var(--ease-in-out) 250ms both;
+    }
+
+    svg {
+      z-index: 1;
+    }
+  }
+
+  &__inner {
+    @include container;
+
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: calc(var(--space-lg) * 1.5);
+    padding-block: 6rem 3rem;
+
+    @include from('lg') {
+      grid-template-columns: minmax(0, clamp(18rem, 33vw, 25rem)) minmax(0, 1fr);
+      gap: clamp(1.5rem, 3vw, 3rem);
+      align-items: center;
+      min-height: min(100svh, 50rem);
+      padding-block: calc(var(--bar) + 1.5rem) 5rem;
+    }
+  }
+
+  &__words {
+    display: grid;
+    gap: var(--space-md);
+    align-content: center;
+
+    // En estrecho, el escenario empieza justo donde acaban las palabras.
+    @include below('lg') {
+      position: relative;
+
+      &::before {
+        position: absolute;
+        inset: -6rem -100vw -1.75rem;
+        z-index: -1;
+        background-color: var(--page);
+        content: '';
+      }
+    }
+  }
+
+  &__visual {
+    display: grid;
+    justify-items: center;
+    min-width: 0;
+
+    @include from('lg') {
+      margin-inline-end: calc(max(0px, var(--bleed) - 1.5rem) * -1);
+    }
+
+    > .suite,
+    > .ops,
+    > .app-frame {
+      width: 100%;
+    }
+
+    // La voz va dentro del azul, sin tocar su borde.
+    > .waveform {
+      max-width: 32rem;
+
+      @include from('lg') {
+        justify-self: end;
+        max-width: min(36rem, 41vw);
+        margin-inline-end: clamp(1.5rem, 3.5vw, 8rem);
+      }
+    }
+
+    // El teléfono, entero y centrado en el azul.
+    > .phone {
+      @include from('lg') {
+        width: min(18.5rem, (100svh - var(--bar) - 4rem) * 390 / 812);
+        margin-inline-start: 22%;
+      }
+    }
+
+    > .vignette {
+      margin-block: 2rem;
+
+      @include from('lg') {
+        scale: 1.25;
+      }
+    }
+  }
+
+  // De aquí sale la línea que recorre la página.
+  &__out {
+    position: absolute;
+    bottom: 1.5rem;
+    left: max(var(--space-sm), calc((100% - 84rem) / 2 + var(--space-lg)));
+    width: 1px;
+    height: 1px;
+  }
+
+  &__action {
+    display: grid;
+  }
+
+  &__title {
+    max-width: 15ch;
+    font-size: clamp(2.5rem, min(4.4vw, 9.4svh), 4.25rem);
+    line-height: 0.98;
+  }
+
+  // Los títulos largos de las subpáginas necesitan un cuerpo menor.
+  &__title--long {
+    font-size: clamp(2.125rem, min(3.4vw, 7.4svh), 3.25rem);
+    line-height: 1.02;
+  }
+
+  &__text {
+    max-width: 34rem;
+    font-size: var(--font-size-lead);
+  }
+}
+
+// La pantalla llega girada, como una hoja que se posa, y luego sigue al puntero.
+.motion .page-intro__visual[data-reveal='stage'] {
+  opacity: 0;
+  transform: perspective(90rem) translate3d(7%, 5%, 0) rotateY(-16deg) rotateX(7deg)
+    scale(0.93);
+  transform-origin: 30% 50%;
+  transition:
+    opacity var(--time-slow) var(--ease-out) 120ms,
+    transform 1500ms var(--ease-out) 120ms;
+
+  &[data-revealed] {
+    opacity: 1;
+    transform: none;
+
+    @media (hover: hover) and (pointer: fine) {
+      @include from('lg') {
+        transform: perspective(90rem) rotateY(calc((var(--pointer-x) - 0.5) * -5deg))
+          rotateX(calc((var(--pointer-y) - 0.5) * 4deg));
+        transition-delay: 0ms;
+        transition-duration: var(--time-slow), 1200ms;
+      }
+    }
+  }
+}
+
+// Al seguir bajando, la pantalla se queda un poco atrás.
+.page-intro__visual > * {
+  @include on-scroll-view {
+    animation: intro-leave linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+}
+
+@keyframes intro-leave {
+  to {
+    translate: 0 -3.5rem;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

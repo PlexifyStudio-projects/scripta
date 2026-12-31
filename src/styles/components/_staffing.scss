@@ -1,0 +1,197 @@
+@use '../abstracts' as *;
+
+.staffing {
+  display: grid;
+  gap: var(--space-md);
+
+  @include from('lg') {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: clamp(2rem, 5vw, 6rem);
+  }
+
+  // El tablero se queda fijo y cambia con el paso que se está leyendo.
+  &__board {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 1;
+    align-self: start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-radius: var(--radius-window);
+    background-color: var(--color-background);
+    box-shadow: 0 1rem 3rem color-mix(in srgb, var(--color-night) 14%, transparent);
+
+    // En estrecho, lo que pasa por detrás de la ficha no asoma por arriba.
+    @include below('lg') {
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--color-text) 8%, transparent),
+        0 -2rem 0 1rem var(--color-background),
+        0 1rem 2rem color-mix(in srgb, var(--color-night) 14%, transparent);
+    }
+
+    @include from('lg') {
+      top: calc(var(--bar) + 12vh);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      line-height: 1.3;
+    }
+
+    th,
+    td {
+      height: 3.5rem;
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid var(--color-line);
+      text-align: start;
+      white-space: nowrap;
+      transition: background-color 400ms;
+
+      @media (width >= 64rem) and (width < 80rem) {
+        padding-inline: 0.75rem;
+      }
+    }
+
+    // En estrecho, el caso que se sigue pasa a ser una ficha.
+    @include below('md') {
+      thead,
+      tr:not(:first-child) {
+        display: none;
+      }
+
+      tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      th,
+      td {
+        display: grid;
+        align-content: center;
+        height: auto;
+        min-height: 3rem;
+        border-bottom: 0;
+      }
+
+      th {
+        grid-column: 1 / -1;
+      }
+
+      td:empty,
+      td:has(s:empty) {
+        display: none;
+      }
+
+      [data-label]::before {
+        font-weight: 400;
+        content: attr(data-label);
+      }
+    }
+
+    thead th {
+      height: 2.75rem;
+      color: var(--color-text-muted);
+      font-size: var(--font-size-small);
+    }
+  }
+
+  &__row {
+    &--new th {
+      background-color: var(--color-new);
+    }
+
+    &--agency th {
+      background-color: var(--color-agency);
+    }
+  }
+
+  &__cell {
+    &--asking {
+      background-color: var(--color-asking);
+      color: var(--color-asking-text);
+      font-weight: 700;
+    }
+
+    &--yes {
+      background-color: var(--color-yes);
+      color: var(--color-yes-text);
+      font-weight: 700;
+    }
+  }
+
+  &__steps {
+    padding: 0;
+    list-style: none;
+  }
+
+  &__step {
+    display: grid;
+    gap: 0.75rem;
+    align-content: center;
+    min-height: 40svh;
+    opacity: 0.4;
+    transition: opacity 400ms;
+
+    h3 {
+      font-size: 1.75rem;
+      letter-spacing: -0.03em;
+    }
+
+    @include below('lg') {
+      min-height: max(13rem, 30svh);
+
+      // Los pasos ya leídos se apagan antes de llegar a la ficha.
+      &:has(~ .staffing__step--active) {
+        opacity: 0;
+      }
+    }
+
+    &--active {
+      opacity: 1;
+    }
+  }
+}
+
+.autonomy {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 0.75rem;
+    padding: 0;
+    font-size: var(--font-size-subheading);
+    font-weight: 700;
+  }
+
+  &__level {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius-window);
+    background-color: var(--color-background);
+    cursor: pointer;
+    transition: background-color 250ms;
+
+    &:has(input:checked) {
+      background-color: var(--color-night);
+      color: var(--color-on-brand);
+    }
+
+    input {
+      width: 1.5rem;
+      height: 1.5rem;
+      accent-color: var(--color-accent);
+    }
+
+    strong {
+      display: block;
+      font-size: 1.375rem;
+      letter-spacing: -0.02em;
+    }
+  }
+}

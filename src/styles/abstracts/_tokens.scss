@@ -1,0 +1,253 @@
+// Marca: los azules y el marino de la aplicación.
+// Los colores de disciplina son datos: solo identifican PT, PTA, OT, COTA y ST.
+$colors: (
+  'background': #fff,
+  'mist': #edf2f5,
+  'line': #cfdae2,
+  'field-line': #66758a,
+  'text': #0b2f63,
+  'text-muted': #46607f,
+  'brand': #0056a6,
+  'brand-strong': #003f7c,
+  'on-brand': #fff,
+  'sky': #00a9e0,
+  'highlight': #c9ecf9,
+  'night': #0a1e3c,
+  'night-raised': #14294c,
+  'accent': #6fd3f7,
+  'alert': #b42318,
+  'yes': #c9ebd8,
+  'yes-text': #0b5a36,
+  'asking': #ffe0b8,
+  'asking-text': #7a4100,
+  'asking-dot': #e07b1f,
+  'agency': #c4ebf3,
+  'done': #fff,
+  'new': #ffd3cd,
+  'accepted': #fbe9ac,
+  'accepted-bar': #d9a400,
+);
+
+// Colores de la aplicación. Solo para reproducir sus pantallas.
+$app: (
+  'navy': #0a1e3c,
+  'blue': #2563eb,
+  'blue-deep': #1e40af,
+  'indigo': #4f46e5,
+  'cyan': #0284c7,
+  'tint': #eff6ff,
+  'line': #d6e2f3,
+  'label': #55657d,
+  'text': #14243d,
+  'completed': #1d4ed8,
+  'cosign': #6d28d9,
+  'scheduled': #047857,
+  'ai': #6d28d9,
+  'ai-tint': #f3edff,
+  'violet': #8b5cf6,
+);
+
+// Los dos colores de cada icono propio: la forma de atrás y la de delante.
+$glyphs: (
+  'home': (
+    #8fd8f5,
+    #0056a6,
+  ),
+  'patients': (
+    #8cc4ff,
+    #2563eb,
+  ),
+  'scheduling': (
+    #7fe3dc,
+    #0b8f88,
+  ),
+  'notes': (
+    #ffe08a,
+    #e09200,
+  ),
+  'dictation': (
+    #cdb4ff,
+    #7c3aed,
+  ),
+  'orders': (
+    #ffb0c8,
+    #e0406f,
+  ),
+  'billing': (
+    #b9e88a,
+    #4f9a1c,
+  ),
+  'security': (
+    #b3bdff,
+    #3f51d6,
+  ),
+  'teams': (
+    #9be0f7,
+    #0284c7,
+  ),
+  'included': (
+    #a7d4ff,
+    #0056a6,
+  ),
+  'contact': (
+    #8fe3ff,
+    #0077c2,
+  ),
+  'operations': (
+    #c0b4ff,
+    #4f46e5,
+  ),
+  'opsMap': (
+    #ffb8a6,
+    #e5484d,
+  ),
+  'opsStaffing': (
+    #9bdcff,
+    #0284c7,
+  ),
+  'opsRestaff': (
+    #ffcb8f,
+    #e86f12,
+  ),
+  'opsMessages': (
+    #8eeac4,
+    #0a9b63,
+  ),
+  'opsReports': (
+    #f0b6ff,
+    #b037d6,
+  ),
+  'ai': (
+    #6fd3f7,
+    #4f46e5,
+  ),
+  'scripta': (
+    #6fd3f7,
+    #0056a6,
+  ),
+  'card': (
+    #6fd3f7,
+    #0a86d1,
+  ),
+);
+
+// El mapa del equipo, igual que en la aplicación.
+$staff-map: (
+  'sea': #b3cfde,
+  'land': #f6f5f1,
+  'shore': #8fa0a9,
+  'park': #d3e3ca,
+  'airport': #e2e4e6,
+  'border': #5b7480,
+  'verge': #cfa95c,
+  'road': #ffe3a1,
+  'ink': #17232d,
+  'away': #aab4bb,
+  'shield': #5d7488,
+);
+
+// Los colores de disciplina de la aplicación y el del texto que va encima.
+$disciplines: (
+  'pt': #2e4fa3,
+  'pta': #31a57f,
+  'ot': #dd7208,
+  'cota': #a12465,
+  'st': #a570ce,
+  'all': #0f2342,
+);
+$discipline-texts: (
+  'pt': #fff,
+  'pta': #0c1a20,
+  'ot': #0c1a20,
+  'cota': #fff,
+  'st': #0c1a20,
+  'all': #fff,
+);
+
+// Las mismas disciplinas como luces de la ciudad.
+$discipline-lights: (
+  'pt': #4fb0ff,
+  'pta': #3fe08a,
+  'ot': #ffa14f,
+  'cota': #ff7fd0,
+  'st': #a58bff,
+);
+
+// La luz del mapa cambia con la hora del recorrido.
+$lights: (
+  'day': (
+    'water': #a9dcf2,
+    'land': #f3f8fb,
+    'park': #d3ebd9,
+    'line': #c3d6e3,
+    'road': #7fb2dc,
+    'text': #0b2f63,
+  ),
+  'morning': (
+    'water': #b4d6e6,
+    'land': #f4f6f2,
+    'park': #d6e6cf,
+    'line': #d9e0df,
+    'road': #f0c26e,
+    'text': #0f2342,
+  ),
+  'afternoon': (
+    'water': #a9ccd6,
+    'land': #f8efdf,
+    'park': #dde0b9,
+    'line': #e7dbc5,
+    'road': #e59f3f,
+    'text': #0f2342,
+  ),
+  'dusk': (
+    'water': #28355f,
+    'land': #56466b,
+    'park': #494866,
+    'line': #68567c,
+    'road': #ffb266,
+    'text': #fff,
+  ),
+  'night': (
+    'water': #061021,
+    'land': #0f1f3c,
+    'park': #102b39,
+    'line': #1c3155,
+    'road': #2f7fb8,
+    'text': #fff,
+  ),
+);
+
+// Movimiento: las mismas curvas y tiempos en toda la página.
+// `out` frena largo, `in-out` acompaña y `spring` rebota una vez al llegar.
+$eases: (
+  'out': cubic-bezier(0.16, 1, 0.3, 1),
+  'in-out': cubic-bezier(0.65, 0, 0.35, 1),
+  'spring': cubic-bezier(0.3, 1.6, 0.4, 1),
+);
+$times: (
+  'fast': 180ms,
+  'base': 420ms,
+  'slow': 900ms,
+);
+$spaces: (
+  'xs': 0.5rem,
+  'sm': 1rem,
+  'md': 1.5rem,
+  'lg': 2.5rem,
+  'xl': clamp(4rem, 2.5rem + 5vw, 8rem),
+);
+$font-sizes: (
+  'small': 0.9375rem,
+  'body': 1.0625rem,
+  'lead': clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem),
+  'subheading': 1.25rem,
+  'heading': clamp(1.75rem, 1.35rem + 1.7vw, 2.875rem),
+  'title': clamp(2.375rem, 1.6rem + 3.4vw, 5rem),
+);
+$breakpoints: (
+  'sm': 36rem,
+  'md': 48rem,
+  'lg': 64rem,
+  'xl': 80rem,
+  'wide': 90rem,
+);

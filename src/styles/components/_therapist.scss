@@ -1,0 +1,623 @@
+@use '../abstracts' as *;
+@use 'phone' as *;
+
+// La aplicación de la terapeuta, con las medidas y los colores de la de verdad.
+@mixin box($radius: 14) {
+  border: 1px solid var(--app-line);
+  border-radius: app-px($radius);
+  background-color: var(--color-background);
+}
+
+.therapist {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+
+  button {
+    font: inherit;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  &__bar {
+    display: flex;
+    flex: none;
+    gap: app-px(8);
+    align-items: center;
+    padding: app-px(6) app-px(12) app-px(10);
+    border-bottom: 1px solid var(--app-line);
+    background-color: var(--color-background);
+
+    > :first-child {
+      margin-inline-end: auto;
+    }
+  }
+
+  &__tool,
+  &__me {
+    display: grid;
+    place-items: center;
+    width: app-px(38);
+    height: app-px(38);
+    color: var(--app-label);
+
+    @include box(11);
+
+    .icon {
+      width: app-px(20);
+      height: app-px(20);
+    }
+  }
+
+  &__me {
+    border: 0;
+    background-color: var(--app-blue);
+    color: var(--color-on-brand);
+    font-size: app-px(13);
+    font-weight: 700;
+  }
+
+  // Se desliza con el dedo, sin barra a la vista.
+  &__body {
+    display: grid;
+    flex: 1;
+    grid-auto-rows: max-content;
+    gap: app-px(12);
+    align-content: start;
+    min-height: 0;
+    padding: app-px(14) app-px(16) app-px(24);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  small {
+    display: block;
+    color: var(--app-label);
+    font-size: app-px(12);
+  }
+
+  &__date {
+    display: flex;
+    gap: app-px(10);
+    align-items: center;
+    padding: app-px(8) app-px(10);
+    font-size: app-px(14);
+
+    @include box;
+
+    > .icon {
+      width: app-px(30);
+      height: app-px(30);
+      padding: app-px(5);
+      border-radius: app-px(8);
+      background-color: var(--app-tint);
+      color: var(--app-blue);
+    }
+  }
+
+  &__hello {
+    font-size: app-px(24);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+
+    span:not([class]) {
+      color: var(--app-blue);
+    }
+  }
+
+  &__card {
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    color: var(--app-text);
+    text-align: start;
+
+    @include box;
+
+    b {
+      margin-inline-start: auto;
+      font-size: app-px(24);
+    }
+
+    strong {
+      font-size: app-px(15);
+    }
+  }
+
+  &__card-top {
+    display: flex;
+    gap: app-px(10);
+    align-items: center;
+    padding: app-px(13) app-px(15);
+  }
+
+  &__card-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: app-px(34);
+    height: app-px(34);
+    border-radius: app-px(9);
+    background-color: var(--app-tint);
+    color: var(--app-blue);
+
+    .icon {
+      width: app-px(20);
+      height: app-px(20);
+    }
+  }
+
+  &__card-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: app-px(9) app-px(15);
+    border-top: 1px solid var(--app-line);
+    color: var(--app-blue);
+    font-size: app-px(13);
+
+    .icon {
+      width: app-px(18);
+      height: app-px(18);
+    }
+  }
+
+  &__card--ai,
+  &__card--sign {
+    border-color: transparent;
+    background: linear-gradient(110deg, var(--app-indigo), var(--app-ai));
+    color: var(--color-on-brand);
+
+    small {
+      color: inherit;
+    }
+  }
+
+  &__card--sign {
+    background: linear-gradient(110deg, var(--app-blue-deep), var(--app-blue));
+  }
+
+  &__card--ai &__card-icon,
+  &__card--sign &__card-icon {
+    background-color: color-mix(in srgb, var(--color-background) 20%, transparent);
+    color: inherit;
+  }
+
+  &__card--ai &__card-action,
+  &__card--sign &__card-action {
+    background-color: var(--color-background);
+  }
+
+  &__section {
+    display: flex;
+    gap: app-px(8);
+    align-items: center;
+    margin-top: app-px(6);
+    font-size: app-px(17);
+    font-weight: 800;
+
+    .icon {
+      width: app-px(20);
+      height: app-px(20);
+      color: var(--app-blue);
+    }
+  }
+
+  &__week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: app-px(4);
+
+    li {
+      position: relative;
+      padding-block: app-px(9);
+      font-size: app-px(16);
+      font-weight: 700;
+      text-align: center;
+
+      @include box(8);
+    }
+
+    small {
+      font-size: app-px(11);
+    }
+
+    [data-today='true'] {
+      border-color: transparent;
+      background-color: var(--app-blue);
+      color: var(--color-on-brand);
+
+      small {
+        color: inherit;
+      }
+    }
+
+    b {
+      position: absolute;
+      top: app-px(-5);
+      right: app-px(-2);
+      min-width: app-px(16);
+      border-radius: app-px(5);
+      background-color: var(--app-indigo);
+      color: var(--color-on-brand);
+      font-size: app-px(10);
+      line-height: app-px(16);
+    }
+  }
+
+  &__visits {
+    display: grid;
+    gap: app-px(10);
+
+    li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: app-px(4) app-px(8);
+      align-items: center;
+      padding: app-px(12) app-px(14);
+
+      @include box(10);
+    }
+
+    strong {
+      grid-column: 1 / -1;
+      margin-top: app-px(4);
+    }
+
+    em {
+      justify-self: end;
+      color: var(--app-scheduled);
+      font-size: app-px(12);
+      font-style: normal;
+    }
+  }
+
+  &__time {
+    justify-self: start;
+    padding: app-px(4) app-px(9);
+    border-radius: app-px(6);
+    background-color: var(--app-tint);
+    color: var(--app-blue-deep);
+    font-size: app-px(13);
+    font-weight: 700;
+  }
+
+  &__type {
+    padding: app-px(4) app-px(10);
+    border: 1px solid var(--app-blue);
+    border-radius: app-px(20);
+    background-color: var(--app-tint);
+    color: var(--app-blue);
+    font-size: app-px(12);
+  }
+
+  // La nota
+  &__note-top {
+    display: flex;
+    flex: none;
+    gap: app-px(10);
+    align-items: center;
+    padding: app-px(8) app-px(12) app-px(12);
+    border-bottom: 1px solid var(--app-line);
+    background-color: var(--color-background);
+
+    > span:not([class]) {
+      margin-inline-start: auto;
+      font-size: app-px(13);
+      font-weight: 700;
+      text-align: end;
+    }
+  }
+
+  &__close {
+    display: grid;
+    place-items: center;
+    width: app-px(40);
+    height: app-px(40);
+    padding: 0;
+    border: 0;
+    border-radius: app-px(8);
+    background-color: var(--color-alert);
+    color: var(--color-on-brand);
+
+    .icon {
+      width: app-px(20);
+      height: app-px(20);
+    }
+  }
+
+  &__ai {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    min-height: app-px(56);
+    margin: app-px(14) app-px(16) app-px(10);
+    padding: app-px(5) app-px(5) app-px(5) app-px(14);
+    border-radius: app-px(10);
+    background: linear-gradient(
+      100deg,
+      var(--app-blue-deep),
+      var(--app-indigo),
+      var(--app-ai)
+    );
+    color: var(--color-on-brand);
+
+    button,
+    > span:not([class]) {
+      display: flex;
+      gap: app-px(6);
+      align-items: center;
+      height: app-px(44);
+      padding-inline: app-px(14);
+      border: 0;
+      border-radius: app-px(7);
+      background-color: var(--color-background);
+      color: var(--app-indigo);
+      font-weight: 700;
+    }
+
+    .icon {
+      width: app-px(18);
+      height: app-px(18);
+    }
+  }
+
+  &__level {
+    display: flex;
+    gap: app-px(4);
+    align-items: center;
+    height: app-px(44);
+    padding-inline: app-px(14);
+
+    i {
+      width: app-px(3);
+      height: calc(var(--h) * #{app-px(3)});
+      border-radius: 1rem;
+      background-color: currentcolor;
+      animation: therapist-level 420ms var(--ease-in-out) calc(var(--i) * -90ms) infinite
+        alternate;
+    }
+  }
+
+  &__sections {
+    display: flex;
+    flex: none;
+    gap: app-px(6);
+    padding: app-px(4) app-px(16) app-px(12);
+
+    strong {
+      display: grid;
+      flex: 1;
+      place-items: center;
+      border: 2px solid var(--app-cyan);
+      border-radius: app-px(6);
+      background-color: var(--color-background);
+      color: var(--app-cyan);
+      font-size: app-px(14);
+    }
+
+    button {
+      display: grid;
+      place-items: center;
+      width: app-px(42);
+      height: app-px(42);
+      padding: 0;
+      color: var(--app-blue);
+
+      @include box(8);
+
+      &:disabled {
+        color: var(--app-label);
+        opacity: 0.6;
+      }
+    }
+
+    .icon {
+      width: app-px(20);
+      height: app-px(20);
+    }
+  }
+
+  &__panel {
+    display: grid;
+    flex: 1;
+    gap: app-px(12);
+    align-content: start;
+    min-height: 0;
+    margin-inline: app-px(12);
+    padding: app-px(16);
+    border-top: 2px solid var(--app-blue);
+    border-radius: app-px(6) app-px(6) 0 0;
+    background-color: var(--color-background);
+    animation: peek-in 320ms var(--ease-out);
+  }
+
+  &__vitals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: app-px(12) app-px(10);
+
+    dt {
+      margin-bottom: app-px(5);
+      color: var(--app-text);
+      font-size: app-px(12);
+      font-weight: 700;
+    }
+
+    dd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: app-px(44);
+      padding-inline: app-px(12);
+
+      @include box(7);
+    }
+
+    b {
+      font-size: app-px(17);
+    }
+  }
+
+  &__text {
+    font-size: app-px(12);
+    font-weight: 700;
+
+    p {
+      min-height: app-px(104);
+      margin-top: app-px(5);
+      padding: app-px(10) app-px(12);
+      font-size: app-px(14);
+      font-weight: 500;
+      line-height: 1.45;
+
+      @include box(7);
+    }
+  }
+
+  // Lo que escribió la IA llega con su tinte.
+  [data-filled='true'] dd,
+  [data-filled='true'] p {
+    border-color: color-mix(in srgb, var(--app-ai) 40%, transparent);
+    background-color: var(--app-ai-tint);
+    animation: therapist-fill 700ms var(--ease-out);
+  }
+
+  &__done {
+    display: grid;
+    gap: app-px(8);
+
+    li {
+      display: flex;
+      gap: app-px(8);
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .icon {
+      width: app-px(20);
+      height: app-px(20);
+      color: var(--app-scheduled);
+    }
+  }
+
+  &__pad {
+    padding: app-px(10) app-px(12) app-px(4);
+    border: 2px dashed var(--app-line);
+    border-radius: app-px(12);
+    background-color: var(--app-tint);
+    color: var(--app-label);
+    font-size: app-px(13);
+
+    svg {
+      display: block;
+      width: 100%;
+    }
+
+    path {
+      fill: none;
+      stroke: var(--app-text);
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      stroke-linecap: round;
+      stroke-width: 4;
+    }
+
+    path + path {
+      stroke: var(--app-line);
+      stroke-dasharray: none;
+      stroke-width: 2;
+    }
+
+    &[data-signed='true'] path:first-child {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 900ms ease-in-out;
+    }
+  }
+
+  // La firma guardada de la terapeuta, ya puesta.
+  &__saved {
+    display: flex;
+    gap: app-px(12);
+    align-items: center;
+    padding: app-px(8) app-px(12);
+
+    @include box(10);
+
+    svg {
+      flex: none;
+      width: app-px(82);
+    }
+
+    path {
+      fill: none;
+      stroke: var(--app-blue-deep);
+      stroke-linecap: round;
+      stroke-width: 4;
+    }
+  }
+
+  &__foot {
+    display: flex;
+    flex: none;
+    gap: app-px(8);
+    padding: app-px(12) app-px(12) app-px(22);
+    border-top: 1px solid var(--app-line);
+    background-color: var(--color-background);
+
+    > * {
+      display: flex;
+      flex: 1 1 auto;
+      gap: app-px(6);
+      align-items: center;
+      justify-content: center;
+      min-height: app-px(46);
+      padding-inline: app-px(10);
+      border: 1px solid color-mix(in srgb, var(--app-scheduled) 35%, transparent);
+      border-radius: app-px(8);
+      background-color: var(--color-background);
+      color: var(--app-scheduled);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    button {
+      border-color: transparent;
+      background-color: var(--app-blue);
+      color: var(--color-on-brand);
+      transition: background-color 400ms;
+
+      &:disabled {
+        opacity: 0.45;
+      }
+
+      &[data-signed='true'] {
+        background-color: var(--color-yes);
+        color: var(--color-yes-text);
+      }
+    }
+
+    .icon {
+      width: app-px(18);
+      height: app-px(18);
+    }
+  }
+}
+
+@keyframes therapist-level {
+  to {
+    scale: 1 0.3;
+  }
+}
+
+@keyframes therapist-fill {
+  from {
+    background-color: color-mix(in srgb, var(--app-ai) 30%, var(--color-background));
+  }
+}

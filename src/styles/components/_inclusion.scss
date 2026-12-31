@@ -1,0 +1,55 @@
+@use '../abstracts' as *;
+
+.inclusion {
+  @include container;
+
+  display: grid;
+  gap: var(--space-xl);
+  padding-block: var(--space-xl);
+
+  &__area {
+    display: grid;
+    gap: var(--space-lg);
+
+    @include from('lg') {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      align-items: start;
+    }
+  }
+
+  // El nombre del área y su pantalla acompañan mientras se lee la lista.
+  &__stage {
+    display: grid;
+    gap: 2rem;
+    padding: clamp(1.5rem, 2.6vw, 2.25rem);
+    border-radius: 1.75rem;
+    background:
+      radial-gradient(80% 70% at 100% 0%, var(--color-sky), transparent),
+      var(--color-brand);
+    color: var(--color-on-brand);
+
+    @include from('lg') {
+      position: sticky;
+      top: calc(var(--bar) + 2rem);
+    }
+  }
+
+  &__soon {
+    display: grid;
+    gap: var(--space-md);
+    place-items: end start;
+    padding: clamp(1.75rem, 4vw, 3.5rem);
+    border-radius: 1.75rem;
+    background-color: var(--color-night);
+    color: var(--color-on-brand);
+
+    p + div {
+      max-width: 40rem;
+    }
+
+    h2 {
+      margin-bottom: 0.75rem;
+    }
+  }
+}

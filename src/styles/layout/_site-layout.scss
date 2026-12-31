@@ -1,0 +1,44 @@
+@use '../abstracts' as *;
+
+.site-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+
+  // `100vw` cuenta la barra vertical y el sitio visible no: sin este recorte, las piezas
+  // que van de borde a borde sacarían una barra horizontal.
+  overflow-x: clip;
+  padding-bottom: var(--dock);
+  background-color: var(--color-background);
+
+  &__skip {
+    position: absolute;
+    inset: var(--space-xs) auto auto var(--space-xs);
+    z-index: 40;
+    padding: var(--space-xs) var(--space-sm);
+    background-color: var(--color-background);
+    color: var(--color-brand);
+
+    &:not(:focus) {
+      transform: translateY(-200%);
+    }
+  }
+
+  // Sin portada, el contenido empieza bajo la cápsula.
+  &__main:not(:has(.page-intro)) {
+    @include from('lg') {
+      margin-top: calc(var(--bar) * -1);
+      padding-top: var(--bar);
+    }
+  }
+
+  &__main {
+    position: relative;
+    flex: 1;
+    background-color: var(--color-background);
+
+    &:focus {
+      outline: none;
+    }
+  }
+}

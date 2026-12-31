@@ -1,0 +1,733 @@
+@use '../abstracts' as *;
+
+// Una pregunta por ficha (features/connect/tileStories): se toca una respuesta y se ve lo que
+// ocurre. Todo se mueve con transform y opacidad.
+$start: 180ms;
+$reveal: 1500ms;
+
+.stories {
+  position: relative;
+  width: 100%;
+  height: clamp(12.5rem, 33svh, 15rem);
+  margin-bottom: 1.25rem;
+  container-type: inline-size;
+
+  @include below('lg') {
+    height: 12.25rem;
+  }
+}
+
+.story {
+  --depth: 0;
+
+  position: absolute;
+  inset: 0;
+  z-index: calc(3 - var(--depth));
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 1rem 1.125rem;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--back) 36%, var(--color-background)),
+    var(--color-background) 58%
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--front) 22%, transparent),
+    0 1.5rem 2.5rem -1.25rem color-mix(in srgb, var(--front) 38%, transparent);
+  color: var(--color-text);
+  opacity: calc(1 - var(--depth) * 0.3);
+  transform: translateY(calc(var(--depth) * 0.75rem)) scale(calc(1 - var(--depth) * 0.05));
+  transition:
+    transform 900ms var(--ease-out),
+    opacity 900ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-0.75rem) scale(1.03);
+  }
+
+  &[data-depth='1'] {
+    --depth: 1;
+  }
+
+  &[data-depth='2'] {
+    --depth: 2;
+  }
+
+  // De las de detrás solo se ve el canto.
+  &:not([data-depth='0']) > * {
+    opacity: 0;
+    transition: opacity 260ms;
+  }
+
+  button {
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__top {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+
+    .glyph,
+    .logo {
+      flex: none;
+      width: clamp(1.75rem, 8cqi, 2.25rem);
+      height: clamp(1.75rem, 8cqi, 2.25rem);
+    }
+
+    strong {
+      flex: 1;
+      font-size: clamp(0.9375rem, 4.5cqi, 1.1875rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+  }
+
+  &__next {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: -0.25rem -0.375rem -0.25rem 0;
+    border-radius: 50%;
+    background-color: transparent;
+    transition: background-color var(--time-base);
+
+    .icon {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--front) 12%, transparent);
+    }
+  }
+
+  // Las respuestas: se levantan hacia el dedo y la elegida se queda con el color de su ficha.
+  &__choices {
+    display: flex;
+    gap: 0.5rem;
+
+    button {
+      flex: 1 1 0;
+      min-height: 2.5rem;
+      padding: 0.25rem 0.625rem;
+      border-radius: 0.875rem;
+      background-color: var(--color-background);
+      box-shadow:
+        inset 0 0 0 1.5px color-mix(in srgb, var(--front) 30%, transparent),
+        0 0.375rem 0.75rem -0.375rem color-mix(in srgb, var(--front) 40%, transparent);
+      font-size: 0.875rem;
+      font-weight: 650;
+      line-height: 1.15;
+      transition:
+        transform 320ms var(--ease-spring),
+        background-color 260ms,
+        color 260ms;
+
+      &:hover {
+        background-color: color-mix(in srgb, var(--back) 34%, var(--color-background));
+        transform: translateY(-2px);
+      }
+
+      &:active {
+        transform: scale(0.96);
+      }
+
+      &[aria-pressed='true'] {
+        background-color: color-mix(in srgb, var(--front) 62%, var(--color-night));
+        color: var(--color-on-brand);
+      }
+    }
+  }
+
+  &__hint {
+    align-self: center;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    text-align: center;
+    animation: story-up 600ms var(--ease-out) 500ms backwards;
+  }
+
+  &__result {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    min-height: 0;
+  }
+
+  // Antes de elegir, la escena espera quieta y a media luz.
+  &__result[data-idle] > .story__scene {
+    opacity: 0.3;
+
+    :is(*, *::before, *::after) {
+      animation: none;
+    }
+  }
+
+  // La respuesta se hace esperar un poco.
+  &__answer {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    color: color-mix(in srgb, var(--front) 55%, var(--color-text));
+    font-size: clamp(0.875rem, 4cqi, 1rem);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    text-decoration: none;
+    animation: story-up 520ms var(--ease-out) $reveal backwards;
+
+    .icon {
+      flex: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      transition: transform var(--time-base) var(--ease-spring);
+    }
+
+    &:hover .icon {
+      transform: translateX(0.25rem);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__scene {
+    display: grid;
+    align-content: center;
+    min-height: 0;
+    font-family: var(--font-app);
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    > * {
+      width: 100%;
+    }
+
+    svg:not(.icon) {
+      height: 100%;
+      max-height: 4rem;
+      overflow: visible;
+    }
+
+    path,
+    line {
+      fill: none;
+      stroke-linecap: round;
+    }
+  }
+
+  // Facesheet: una luz lo recorre y salen los datos.
+  &__fax,
+  &__voice {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+  }
+
+  &__paper {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    align-content: center;
+    height: 3.5rem;
+    padding: 0.5rem;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background-color: var(--color-background);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--front) 30%, transparent);
+
+    i {
+      height: 0.1875rem;
+      border-radius: 1rem;
+      background-color: var(--color-line);
+
+      &:nth-child(odd) {
+        width: 65%;
+      }
+    }
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        transparent 40%,
+        color-mix(in srgb, var(--front) 55%, transparent)
+      );
+      transform: translateY(-100%);
+      animation: story-scan 900ms var(--ease-in-out) $start 2;
+      content: '';
+    }
+  }
+
+  &__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+
+    span {
+      padding: 0.25rem 0.625rem;
+      border-radius: 0.5rem;
+      background-color: color-mix(in srgb, var(--back) 45%, var(--color-background));
+      animation: story-pop 460ms var(--ease-spring)
+        calc(#{$start + 500ms} + var(--n) * 320ms) backwards;
+    }
+  }
+
+  &__week {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.9fr 1fr;
+    gap: 0.375rem;
+
+    span {
+      display: flex;
+      gap: 0.375rem;
+      align-items: center;
+      justify-content: center;
+      height: 3rem;
+      border-radius: 0.75rem;
+      background-color: color-mix(in srgb, var(--back) 28%, var(--color-background));
+      color: var(--app-label);
+    }
+
+    b {
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.5rem;
+      background-color: var(--front);
+      color: var(--color-on-brand);
+      animation: story-drop 680ms var(--ease-spring) $start + 500ms backwards;
+    }
+  }
+
+  &__note {
+    position: relative;
+    display: grid;
+    gap: 0.4375rem;
+
+    i {
+      width: var(--w);
+      height: 0.375rem;
+      border-radius: 1rem;
+      background-color: color-mix(in srgb, var(--front) 55%, var(--color-background));
+      transform-origin: 0 50%;
+      animation: story-grow-x 420ms var(--ease-out) calc(#{$start} + var(--n) * 340ms)
+        backwards;
+    }
+
+    .icon {
+      position: absolute;
+      right: 0;
+      bottom: -0.375rem;
+      width: 2rem;
+      height: 2rem;
+      padding: 0.375rem;
+      border-radius: 50%;
+      background-color: var(--color-yes-text);
+      color: var(--color-on-brand);
+      animation: story-pop 460ms var(--ease-spring) $reveal - 200ms backwards;
+    }
+  }
+
+  &__bars {
+    display: flex;
+    gap: 0.1875rem;
+    align-items: center;
+    height: 2.5rem;
+
+    i {
+      flex: 1;
+      height: calc(var(--v) * 100%);
+      border-radius: 1rem;
+      background-color: var(--front);
+    }
+  }
+
+  &__voice i {
+    animation: story-voice 420ms var(--ease-in-out) calc(var(--n) * -130ms) 10 alternate;
+  }
+
+  &__said {
+    font-size: 1rem;
+    line-height: 1.35;
+
+    span {
+      animation: story-up 260ms var(--ease-out) calc(#{$start} + var(--n) * 190ms)
+        backwards;
+    }
+  }
+
+  &__sign {
+    path {
+      stroke: var(--front);
+      stroke-dasharray: 1;
+      stroke-width: 3;
+      animation: story-ink 1700ms var(--ease-in-out) $start backwards;
+    }
+
+    line {
+      stroke: var(--color-line);
+      stroke-width: 1.5;
+    }
+  }
+
+  &__bill {
+    display: grid;
+    gap: 0.25rem;
+
+    span {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.125rem 0.625rem;
+      border-radius: 0.5rem;
+      color: var(--app-label);
+    }
+
+    [data-new='true'] {
+      background-color: color-mix(in srgb, var(--back) 60%, var(--color-background));
+      color: var(--color-text);
+      animation: story-drop 680ms var(--ease-spring) $start + 700ms backwards;
+    }
+  }
+
+  &__faces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.875rem;
+  }
+
+  &__face {
+    display: flex;
+    gap: 0.4375rem;
+    align-items: center;
+    animation: story-pop 460ms var(--ease-spring) calc(#{$start} + var(--n) * 480ms)
+      backwards;
+
+    b {
+      display: grid;
+      place-items: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 50%;
+      background-color: var(--front);
+      color: var(--color-on-brand);
+      font-size: 0.75rem;
+    }
+
+    &[data-tone='yes'] b {
+      box-shadow:
+        0 0 0 2px var(--color-background),
+        0 0 0 4px var(--color-yes-text);
+    }
+
+    &[data-tone='no'] {
+      color: var(--app-label);
+
+      b {
+        background-color: var(--app-label);
+      }
+    }
+  }
+
+  &__chart {
+    display: flex;
+    gap: 0.5rem;
+    align-items: end;
+    height: 3.25rem;
+
+    i {
+      flex: 1;
+      height: calc(var(--v) * 100%);
+      border-radius: 0.375rem;
+      background-color: color-mix(in srgb, var(--front) 38%, var(--color-background));
+      transform-origin: 50% 100%;
+      animation: story-grow-y 620ms var(--ease-spring) calc(#{$start} + var(--n) * 110ms)
+        backwards;
+    }
+
+    i:last-child {
+      background-color: var(--front);
+    }
+  }
+
+  // Los pacientes de cada persona: una barra por respuesta, debajo de la suya.
+  &__load {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+
+    > span {
+      position: relative;
+      display: grid;
+      gap: 0.375rem;
+      justify-items: center;
+      opacity: 0.45;
+    }
+
+    [data-on='true'] {
+      opacity: 1;
+    }
+
+    i {
+      width: 100%;
+      height: 0.625rem;
+      border-radius: 1rem;
+      background: linear-gradient(
+        90deg,
+        var(--front) calc(var(--v) * 100%),
+        color-mix(in srgb, var(--back) 40%, var(--color-background)) 0
+      );
+      transform-origin: 0 50%;
+      animation: story-grow-x 700ms var(--ease-out) $start backwards;
+    }
+  }
+
+  &__slot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.875rem;
+    background-color: var(--color-background);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--front) 24%, transparent);
+
+    > span:last-child {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 5rem;
+      height: 2rem;
+      border: 1.5px dashed var(--front);
+      border-radius: 0.625rem;
+    }
+
+    i {
+      font-style: normal;
+    }
+
+    b {
+      position: absolute;
+      inset: -1.5px;
+      display: grid;
+      place-items: center;
+      border-radius: 0.625rem;
+      background-color: var(--color-yes-text);
+      color: var(--color-on-brand);
+      animation: story-pop 460ms var(--ease-spring) $reveal - 500ms backwards;
+    }
+  }
+
+  // Calles claras, la ruta por ellas y quien va, con sus iniciales.
+  &__scene svg.story__map {
+    overflow: hidden;
+  }
+
+  &__map {
+    border-radius: 0.875rem;
+    background-color: color-mix(in srgb, var(--back) 16%, var(--color-background));
+
+    .story__street {
+      stroke: var(--color-background);
+      stroke-width: 6;
+    }
+
+    .story__route {
+      stroke: var(--front);
+      stroke-dasharray: 1;
+      stroke-linejoin: round;
+      stroke-width: 4;
+      animation: story-ink 1300ms var(--ease-in-out) $start backwards;
+    }
+
+    circle {
+      fill: var(--front);
+      stroke: var(--color-background);
+      stroke-width: 2;
+    }
+
+    text {
+      fill: var(--color-on-brand);
+      font-size: 8px;
+      font-weight: 750;
+      text-anchor: middle;
+    }
+
+    .story__goal {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: story-pop 460ms var(--ease-spring) $start + 1150ms backwards;
+
+      circle {
+        fill: var(--color-night);
+      }
+
+      path {
+        fill: var(--color-background);
+        stroke: none;
+      }
+    }
+  }
+
+  &__chat {
+    display: grid;
+    gap: 0.375rem;
+
+    > span {
+      position: relative;
+      justify-self: start;
+      padding: 0.3125rem 0.75rem;
+      border-radius: 1rem 1rem 1rem 0.25rem;
+      background-color: color-mix(in srgb, var(--back) 40%, var(--color-background));
+    }
+
+    > span:first-child {
+      justify-self: end;
+      border-radius: 1rem 1rem 0.25rem;
+      background-color: var(--color-brand);
+      color: var(--color-on-brand);
+    }
+
+    b {
+      display: block;
+      animation: story-up 260ms var(--ease-out) $reveal - 500ms backwards;
+    }
+
+    em {
+      position: absolute;
+      inset: 0 auto 0 0.875rem;
+      display: flex;
+      gap: 0.25rem;
+      align-items: center;
+      opacity: 0;
+      animation: story-typing $reveal - 500ms step-end;
+    }
+
+    i {
+      width: 0.375rem;
+      height: 0.375rem;
+      border-radius: 50%;
+      background-color: var(--front);
+      animation: story-voice 360ms var(--ease-in-out) 6 alternate;
+
+      &:nth-child(2) {
+        animation-delay: 120ms;
+      }
+
+      &:nth-child(3) {
+        animation-delay: 240ms;
+      }
+    }
+  }
+
+  // De la casa a la oficina.
+  &__two {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
+
+    span {
+      display: flex;
+      gap: 0.375rem;
+      align-items: center;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.875rem;
+      background-color: var(--color-background);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--front) 24%, transparent);
+    }
+
+    i {
+      height: 0.25rem;
+      border-radius: 1rem;
+      background: linear-gradient(90deg, var(--color-sky), var(--color-brand));
+      transform-origin: 0 50%;
+      animation: story-grow-x 1300ms var(--ease-in-out) $start backwards;
+    }
+
+    span:last-child {
+      animation: story-pop 460ms var(--ease-spring) $start + 1250ms backwards;
+    }
+
+    .icon {
+      width: 1.25rem;
+      height: 1.25rem;
+      color: var(--color-brand);
+    }
+  }
+}
+
+@keyframes story-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.625rem);
+  }
+}
+
+@keyframes story-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes story-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-1.75rem) scale(1.15);
+  }
+}
+
+@keyframes story-scan {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes story-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes story-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes story-voice {
+  to {
+    transform: scaleY(0.4);
+  }
+}
+
+@keyframes story-ink {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes story-typing {
+  from {
+    opacity: 1;
+  }
+}

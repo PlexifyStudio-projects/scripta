@@ -1,0 +1,25 @@
+@use '../abstracts' as *;
+
+.fact-list {
+  display: grid;
+  gap: 0;
+
+  &__item {
+    display: grid;
+    gap: 0.375rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--color-line);
+
+    @include from('sm') {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: var(--space-md);
+    }
+  }
+
+  dt {
+    font-size: var(--font-size-subheading);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+}

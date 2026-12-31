@@ -1,0 +1,82 @@
+@use 'sass:list';
+@use '../abstracts' as *;
+
+// Cada parte de Scripta con sus dos colores.
+@each $name, $pair in $glyphs {
+  [data-glyph='#{$name}'] {
+    --back: #{list.nth($pair, 1)};
+    --front: #{list.nth($pair, 2)};
+  }
+}
+
+// Los iconos propios: contorno en reposo; al encenderse, cada capa toma su color.
+.glyph {
+  overflow: visible;
+
+  path {
+    fill: transparent;
+    stroke: var(--color-line);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5px;
+    transition:
+      fill var(--time-base) var(--ease-out),
+      stroke var(--time-base) var(--ease-out),
+      opacity var(--time-base);
+    vector-effect: non-scaling-stroke;
+  }
+
+  // Apagado, los detalles sobran.
+  [data-tone='paper'],
+  [data-tone='mark'] {
+    opacity: 0;
+  }
+
+  [data-lit='true'] > & {
+    [data-tone] {
+      opacity: 1;
+      stroke: transparent;
+    }
+
+    [data-tone='back'] {
+      fill: var(--back);
+    }
+
+    [data-tone='front'] {
+      fill: var(--front);
+    }
+
+    [data-tone='paper'] {
+      fill: color-mix(in srgb, var(--color-background) 88%, transparent);
+    }
+
+    [data-tone='line'] {
+      stroke: var(--front);
+      stroke-width: 2px;
+    }
+
+    [data-tone='mark'] {
+      stroke: var(--color-background);
+      stroke-width: 2px;
+    }
+  }
+}
+
+// Donde llega la línea de la página.
+.stop {
+  grid-column: 1 / -1;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background-color: var(--color-background);
+  box-shadow: 0 0 0 2px var(--color-line);
+  transition:
+    background-color var(--time-base) var(--ease-out),
+    box-shadow var(--time-base) var(--ease-out);
+
+  &[data-lit] {
+    background-color: var(--front, var(--color-sky));
+    box-shadow: 0 0 0 0.375rem
+      color-mix(in srgb, var(--front, var(--color-sky)) 22%, transparent);
+  }
+}

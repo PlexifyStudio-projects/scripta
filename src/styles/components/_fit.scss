@@ -1,0 +1,52 @@
+@use '../abstracts' as *;
+
+// Pantallas de escritorio que se ven enteras en cualquier portátil (components/ui/Fit).
+// `--fit-height` es el alto que se les deja.
+.fit {
+  width: 100%;
+  min-height: 0;
+  margin-inline: auto;
+
+  @include from('lg') {
+    container-type: inline-size;
+    width: min(
+      100%,
+      var(--fit-height, calc(100svh - var(--bar) - 3rem)) * var(--w) / var(--h)
+    );
+    aspect-ratio: var(--w) / var(--h);
+  }
+
+  &__screen {
+    @include from('lg') {
+      width: calc(var(--w) * 1px);
+      height: calc(var(--h) * 1px);
+      transform: scale(calc(tan(atan2(100cqi, var(--w) * 1px))));
+      transform-origin: 0 0;
+    }
+
+    > .ops,
+    > .emr {
+      @include from('lg') {
+        height: 100%;
+      }
+    }
+  }
+}
+
+// Operations dentro de un teléfono dibujado: se compone a 372 px y se reduce entera, para
+// que nada se apriete en los más pequeños.
+.ops-phone {
+  flex: 1;
+  container-type: size;
+  min-height: 0;
+  overflow: hidden;
+
+  > * {
+    --zoom: tan(atan2(100cqi, 372px));
+
+    width: 372px;
+    height: calc(100cqb / var(--zoom));
+    transform: scale(var(--zoom));
+    transform-origin: 0 0;
+  }
+}

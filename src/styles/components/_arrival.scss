@@ -1,0 +1,183 @@
+@use '../abstracts' as *;
+
+// La línea entra en la sección y dibuja (layout/Section/Arrival). Se enciende con su parada.
+$draw: 1300ms;
+
+.arrival {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: flex-end;
+  height: clamp(4.5rem, 12svh, 6.5rem);
+  margin-block: calc(var(--space-md) * -1) calc(var(--space-sm) * -1);
+
+  // La parada queda a la altura por la que entra el trazo.
+  .stop {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    margin-bottom: calc(clamp(4.5rem, 12svh, 6.5rem) * 14 / 92 - 0.375rem);
+  }
+
+  &[data-glyph='dictation'] .stop {
+    margin-bottom: calc(clamp(4.5rem, 12svh, 6.5rem) * 42 / 92 - 0.375rem);
+  }
+
+  svg {
+    height: 100%;
+    margin-inline-start: -0.125rem;
+    overflow: visible;
+    mask-image: linear-gradient(90deg, var(--color-night) 82%, transparent);
+  }
+
+  path {
+    fill: none;
+    stroke: var(--front);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 3;
+  }
+
+  circle {
+    fill: var(--front);
+  }
+
+  // La línea acaba en palabras: salen una a una de su punta.
+  &__words {
+    align-self: end;
+    margin: 0 0 calc(clamp(4.5rem, 12svh, 6.5rem) * 14 / 92 - 0.75em);
+    padding-inline-start: 0.75rem;
+    color: color-mix(in srgb, var(--front) 55%, var(--color-text));
+    font-family: var(--font-title);
+    font-size: clamp(1.0625rem, 1.5vw, 1.5rem);
+    font-weight: 560;
+    letter-spacing: -0.025em;
+    line-height: 1.5;
+
+    span {
+      display: inline-block;
+      margin-inline-end: 0.25em;
+      opacity: 0;
+      transform: translateX(-1.25rem);
+      transition: opacity 200ms;
+    }
+  }
+
+  &[data-glyph='dictation'] &__words {
+    margin-bottom: calc(clamp(4.5rem, 12svh, 6.5rem) * 42 / 92 - 0.75em);
+  }
+
+  &__line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      stroke-dashoffset 500ms var(--ease-in-out),
+      opacity 200ms 300ms;
+  }
+
+  path#{&}__row {
+    stroke: var(--back);
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    stroke-width: 4;
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+
+  path#{&}__row--thin {
+    stroke-width: 2;
+  }
+
+  path#{&}__mark {
+    stroke: var(--color-on-brand);
+  }
+
+  &__pop,
+  &__core,
+  &__door {
+    opacity: 0;
+    transform: scale(0.4);
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transition:
+      opacity 200ms,
+      transform 200ms;
+  }
+
+  &__pop path:not(.arrival__mark),
+  path#{&}__door,
+  path#{&}__beat {
+    fill: var(--front);
+    stroke: none;
+  }
+
+  path#{&}__beat {
+    opacity: 0;
+    transform: scale(0.6);
+    transform-box: fill-box;
+    transform-origin: 50% 60%;
+    transition: opacity 200ms;
+  }
+
+  path#{&}__door {
+    fill: var(--back);
+  }
+
+  .stop[data-lit] ~ .arrival__words span {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 420ms calc(#{$draw * 0.72} + var(--n) * 110ms),
+      transform 760ms var(--ease-out) calc(#{$draw * 0.72} + var(--n) * 110ms);
+  }
+
+  .stop[data-lit] + svg {
+    .arrival__line {
+      stroke-dashoffset: 0;
+      opacity: 1;
+      transition:
+        stroke-dashoffset $draw var(--ease-in-out),
+        opacity 100ms;
+    }
+
+    .arrival__row {
+      stroke-dashoffset: 0;
+      opacity: 1;
+      transition:
+        stroke-dashoffset 520ms var(--ease-out) calc(#{$draw * 0.7} + var(--n) * 170ms),
+        opacity 100ms calc(#{$draw * 0.7} + var(--n) * 170ms);
+    }
+
+    .arrival__pop,
+    .arrival__core,
+    .arrival__door {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 260ms calc(#{$draw * 0.7} + var(--n, 0) * 150ms),
+        transform 620ms var(--ease-spring) calc(#{$draw * 0.7} + var(--n, 0) * 150ms);
+    }
+
+    .arrival__beat {
+      opacity: 1;
+      transform: none;
+      transition: opacity 300ms $draw * 0.75;
+      animation: arrival-beat 900ms var(--ease-in-out) $draw * 0.75 2 backwards;
+    }
+  }
+}
+
+@keyframes arrival-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  30% {
+    transform: scale(1.12);
+  }
+
+  55% {
+    transform: scale(0.97);
+  }
+}
